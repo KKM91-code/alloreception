@@ -128,6 +128,22 @@ if (formDevis) {
   if (champForfait && noms[forfait]) champForfait.value = forfait;
 
   var msgDevis = document.getElementById("devis-message");
+  var turnstileContactCle = CONFIG.turnstileCleSite && CONFIG.turnstileCleSite !== "CLÉ_DU_SITE" && CONFIG.turnstileCleSite !== "A_REMPLACER" ? CONFIG.turnstileCleSite : "";
+  var turnstileContactZone = document.getElementById("turnstile-contact");
+  var turnstileContactWidgetId = null;
+  function monterTurnstileContact() {
+    if (!turnstileContactCle || !turnstileContactZone || turnstileContactWidgetId !== null) return;
+    if (window.turnstile && typeof window.turnstile.render === "function") {
+      turnstileContactWidgetId = window.turnstile.render(turnstileContactZone, {
+        sitekey: turnstileContactCle,
+        theme: "dark",
+      });
+    } else {
+      setTimeout(monterTurnstileContact, 400);
+    }
+  }
+  monterTurnstileContact();
+
   function afficherDevis(texte, type) {
     msgDevis.textContent = texte;
     msgDevis.className = "message message-" + type;
@@ -161,13 +177,15 @@ if (formDevis) {
     }
     var fbclid = /^[A-Za-z0-9_-]{1,500}$/.test(String(clic.v || "")) ? String(clic.v) : "";
     var texte = function (k, max) { return String(d.get(k) || "").trim().slice(0, max); };
-    return fetch(cfg.supabaseUrl + "/rest/v1/demandes_contact", {
+    var jetonTurnstile = (turnstileContactCle && window.turnstile && turnstileContactWidgetId !== null)
+      ? (window.turnstile.getResponse(turnstileContactWidgetId) || "")
+      : "";
+    return fetch(cfg.supabaseUrl + "/functions/v1/contact?forceFunctionRegion=ca-central-1", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "apikey": cfg.supabaseCleAnon,
-        "Authorization": "Bearer " + cfg.supabaseCleAnon,
-        "Prefer": "return=minimal"
+        "Authorization": "Bearer " + cfg.supabaseCleAnon
       },
       body: JSON.stringify({
         id: id,
@@ -185,13 +203,15 @@ if (formDevis) {
         utm_term: String(utm.utm_term || "").slice(0, 160),
         page_depart: String(utm.page_depart || "").slice(0, 300),
         fbclid: fbclid,
-        fbclid_le: fbclid && clic.le ? String(clic.le).slice(0, 40) : null
+        fbclid_le: fbclid && clic.le ? String(clic.le).slice(0, 40) : null,
+        turnstile: jetonTurnstile
       })
     }).then(function (r) {
       // 201 = enregistrée ; 409 = déjà enregistrée (même identifiant, renvoi de la même demande)
       if (r.status === 201 || r.status === 409) return { etat: "ok" };
+      if (window.turnstile && turnstileContactWidgetId !== null) window.turnstile.reset(turnstileContactWidgetId);
       return r.json().catch(function () { return {}; }).then(function (j) {
-        var limite = j && j.message === "trop_de_demandes";
+        var limite = r.status === 429 || (j && j.message === "trop_de_demandes");
         console.warn("[Allo] Demande non enregistrée dans la base (code " + r.status + (limite ? ", limite atteinte" : "") + ").");
         return { etat: limite ? "limite" : "echec", code: r.status };
       });

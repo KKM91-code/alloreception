@@ -15,6 +15,19 @@
   var derniereEntreprise = "";
   var URL_FONCTION = C.supabaseUrl + "/functions/v1/inscription-gratuite?forceFunctionRegion=ca-central-1";   // Loi 25 : au Canada
   var complet = false;
+  var turnstileCle = C.turnstileCleSite && C.turnstileCleSite !== "CLÉ_DU_SITE" && C.turnstileCleSite !== "A_REMPLACER" ? C.turnstileCleSite : "";
+  var turnstileZone = document.getElementById("turnstile-gratuit");
+  var turnstileWidgetId = null;
+
+  function monterTurnstile() {
+    if (!turnstileCle || !turnstileZone || turnstileWidgetId !== null) return;
+    if (window.turnstile && typeof window.turnstile.render === "function") {
+      turnstileWidgetId = window.turnstile.render(turnstileZone, {
+        sitekey: turnstileCle,
+        theme: "dark",
+      });
+    }
+  }
 
   function afficher(texte, type) {
     info.textContent = texte;
@@ -55,6 +68,7 @@
       if (boxConf) boxConf.hidden = true;
       form.hidden = false;
       if (typeof dialog.showModal === "function") dialog.showModal(); else dialog.setAttribute("open", "");
+      monterTurnstile();
     });
   });
   if (btnCorriger) {
@@ -78,6 +92,16 @@
     info.hidden = true;
     var courrielSaisi = form.courriel.value.trim();
     var entrepriseSaisie = form.entreprise.value.trim();
+    var jetonTurnstile = "";
+    if (turnstileCle && window.turnstile && turnstileWidgetId !== null) {
+      jetonTurnstile = window.turnstile.getResponse(turnstileWidgetId) || "";
+      if (!jetonTurnstile) {
+        afficher("Veuillez compléter la vérification anti-robot avant d'envoyer.", "erreur");
+        bouton.disabled = false;
+        bouton.textContent = texteBouton;
+        return;
+      }
+    }
     try {
       var rep = await fetch(URL_FONCTION, {
         method: "POST",
@@ -86,11 +110,15 @@
           courriel: courrielSaisi,
           entreprise: entrepriseSaisie,
           conditions: form.conditions.checked,
+          turnstile: jetonTurnstile,
         }),
       });
       var d = await rep.json().catch(function () { return {}; });
       if (d.complet) { marquerComplet(); throw new Error(d.erreur); }
-      if (!rep.ok) throw new Error(d.erreur || "L'inscription n'a pas pu être faite. Réessayez dans quelques minutes.");
+      if (!rep.ok) {
+        if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
+        throw new Error(d.erreur || "L'inscription n'a pas pu être faite. Réessayez dans quelques minutes.");
+      }
       dernierCourriel = courrielSaisi;
       derniereEntreprise = entrepriseSaisie;
       if (boxConf && txtCourriel) {

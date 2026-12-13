@@ -86,6 +86,7 @@
             <label class="case-condition"><input type="checkbox" name="consentement_infolettre"> J'accepte de recevoir occasionnellement des offres et nouveautés d'Alloreception.ca par courriel (facultatif).</label>
             <!-- Piège à robots : caché aux humains -->
             <input type="checkbox" name="botcheck" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true">
+            <div id="turnstile-contact" class="turnstile-zone" style="margin:8px 0"></div>
             <button type="submit" class="bouton bouton-jaune">Envoyer ma demande</button>
             <p class="note-formulaire">En envoyant ce formulaire, vous acceptez qu'on utilise ces renseignements pour vous répondre. <a href="confidentialite.html">Confidentialité</a></p>
           </form>
@@ -151,8 +152,9 @@
     </div>
   </div>
 
-  <script src="config.js?v=18"></script>
-  <script src="script.js?v=32"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="config.js?v=19"></script>
+  <script src="script.js?v=33"></script>
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
 </body>

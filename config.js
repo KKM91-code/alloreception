@@ -29,5 +29,9 @@ window.ALLO_CONFIG = {
   // --- Reciblage publicitaire (facultatif, lancé SEULEMENT si le visiteur accepte les témoins) ---
   // Ex. Meta Pixel : "123456789012345" · Google Ads : "AW-123456789"
   metaPixelId: "1602079138340716",
-  googleAdsId: "A_REMPLACER"
+  googleAdsId: "A_REMPLACER",
+
+  // --- Anti-robot Cloudflare Turnstile (formulaires Gratuit et Contact, mode managed) ---
+  // Clé PUBLIQUE du site (Cloudflare Dashboard → Turnstile). Remplacer "CLÉ_DU_SITE" par la vraie clé.
+  turnstileCleSite: "CLÉ_DU_SITE"
 };

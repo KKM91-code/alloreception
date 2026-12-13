@@ -444,6 +444,7 @@
           <input type="checkbox" name="conditions" required>
           <span>J'accepte les <a href="conditions.html" target="_blank" rel="noopener">conditions d'utilisation</a> et la <a href="confidentialite.html" target="_blank" rel="noopener">politique de confidentialité</a>.</span>
         </label>
+        <div id="turnstile-gratuit" class="turnstile-zone" style="margin:8px 0"></div>
         <button type="submit" class="bouton bouton-jaune">Recevoir mon lien par courriel</button>
         <p style="margin:6px 0 0;font-size:.83rem;opacity:.82">Prochaine étape après ce clic : nous envoyons votre lien d'accès par courriel (pensez à vérifier vos indésirables).</p>
         <p class="note-gratuit" id="gratuit-message" role="status" hidden></p>
@@ -458,11 +459,12 @@
     </div>
   </dialog>
 
-  <script src="config.js?v=18"></script>
-  <script src="script.js?v=32"></script>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
+  <script src="config.js?v=19"></script>
+  <script src="script.js?v=33"></script>
   <script src="assistant.js?v=26"></script>
   <script src="anim.js?v=26"></script>
   <script src="paiement.js?v=8"></script>
-  <script src="gratuit.js?v=8"></script>
+  <script src="gratuit.js?v=9"></script>
 </body>
 </html>
