@@ -360,6 +360,13 @@
   montrerPage(location.hash.slice(1), true);
 
   var PROSPECTS = [];
+  var prospectionActive = true;
+  function majBoutonProspectionAuto() {
+    var btn = document.getElementById("pr-toggle-auto");
+    if (!btn) return;
+    btn.textContent = prospectionActive ? "⏸ Pause la prospection" : "▶ Reprendre la prospection";
+    btn.className = "bouton " + (prospectionActive ? "bouton-contour-clair" : "bouton-jaune") + " bouton-petit";
+  }
   function messageProspect(p) {
     return "Bonjour l'équipe de " + p.nom + ",\n\n"
       + "Vous manquez parfois des appels quand vous êtes occupés avec un client ? "
@@ -386,10 +393,10 @@
         p.site_web && /^https?:\/\//i.test(p.site_web) ? '<a href="' + esc(p.site_web) + '" target="_blank" rel="noopener">Site</a>' : ""
       ].filter(Boolean).join("<br>") || "—";
       var sel = '<select data-pr-id="' + esc(p.id) + '">'
-        + [["nouveau", "Nouveau"], ["contacte", "Contacté"], ["repondu", "Répondu"], ["ignore", "Ignoré"]].map(function (o) {
+        + [["nouveau", "Nouveau"], ["contacte", "Contacté"], ["repondu", "Répondu"], ["desabonne", "Désabonné"], ["rejete", "Rejeté"], ["ignore", "Ignoré"]].map(function (o) {
           return '<option value="' + o[0] + '"' + (p.statut === o[0] ? " selected" : "") + ">" + o[1] + "</option>";
         }).join("") + "</select>";
-      var btnEnvoi = p.courriel
+      var btnEnvoi = p.courriel && p.statut !== "desabonne"
         ? '<button type="button" class="bouton ' + (p.statut === "contacte" ? "bouton-contour-clair" : "bouton-jaune") + ' bouton-petit" data-envoyer="' + esc(p.id) + '">' + (p.statut === "contacte" ? "Envoyé ✓ (Renvoyer)" : "Envoyer courriel") + "</button> "
         : "";
       return "<tr><td><strong>" + esc(p.nom) + "</strong></td><td>" + esc(p.secteur) + "<br><span class=\"note-compte\">" + esc(p.ville) + "</span></td><td>" + contact + "</td><td>" + sel + "</td><td>" + btnEnvoi + "<button type=\"button\" class=\"bouton bouton-contour-clair bouton-petit\" data-copier=\"" + esc(p.id) + "\">Copier message</button></td></tr>";
@@ -407,6 +414,10 @@
         return;
       }
       PROSPECTS = (r.data && r.data.prospects) || [];
+      if (r.data && typeof r.data.prospection_active === "boolean") {
+        prospectionActive = r.data.prospection_active;
+        majBoutonProspectionAuto();
+      }
       afficherProspects();
       var nbNouveaux = PROSPECTS.filter(function (x) { return x.statut === "nouveau"; }).length;
       var nbContactes = PROSPECTS.filter(function (x) { return x.statut === "contacte"; }).length;
@@ -447,6 +458,21 @@
   });
   var selStatut = document.getElementById("pr-statut");
   if (selStatut) selStatut.addEventListener("change", afficherProspects);
+  var btnToggleAuto = document.getElementById("pr-toggle-auto");
+  if (btnToggleAuto) btnToggleAuto.addEventListener("click", async function () {
+    btnToggleAuto.disabled = true;
+    try {
+      var r = await sb.functions.invoke("prospection?forceFunctionRegion=ca-central-1", {
+        body: { action: "config", prospection_active: !prospectionActive },
+      });
+      if (!r.error && r.data && typeof r.data.prospection_active === "boolean") {
+        prospectionActive = r.data.prospection_active;
+        majBoutonProspectionAuto();
+        var info = document.getElementById("pr-info");
+        if (info) info.textContent = prospectionActive ? "Prospection automatique reprise." : "Prospection automatique mise en pause.";
+      }
+    } finally { btnToggleAuto.disabled = false; }
+  });
   var tbPr = document.getElementById("tb-prospects");
   if (tbPr) {
     tbPr.addEventListener("change", async function (ev) {

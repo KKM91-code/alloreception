@@ -290,8 +290,11 @@
               </table>
             </div>
 
-            <h2 class="admin-titre" id="titre-prospects">Recherche locale (OpenStreetMap)</h2>
-            <p class="admin-intro">Recherche gratuite partout dans le monde via OpenStreetMap. Vous gardez le contrôle : cliquez sur « Envoyer courriel » ou « Copier message ».</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px">
+              <h2 class="admin-titre" id="titre-prospects" style="margin:0">Recherche locale &amp; prospection automatique (OpenStreetMap · LCAP)</h2>
+              <button type="button" id="pr-toggle-auto" class="bouton bouton-contour-clair bouton-petit">⏸ Pause la prospection</button>
+            </div>
+            <p class="admin-intro">Recherche gratuite via OpenStreetMap. L'envoi automatique LCAP tourne du lundi au vendredi à 9 h 15 (plombiers &amp; électriciens, Ottawa-Gatineau) avec contrôle qualité et pause en un clic.</p>
             <div class="admin-filtres">
               <label>Ville ou pays
                 <input id="pr-ville" list="pr-villes" value="" placeholder="Monde entier (ou ville / pays)">
@@ -321,6 +324,7 @@
                   <option value="esthetique">Esthétique / Salon</option>
                   <option value="coiffure">Salon de coiffure</option>
                   <option value="plombier">Plombier / Services</option>
+                  <option value="electricien">Électricien</option>
                   <option value="veterinaire">Vétérinaire</option>
                   <option value="avocat">Avocat / Notaire</option>
                   <option value="immobilier">Immobilier</option>
@@ -336,6 +340,8 @@
                   <option value="nouveau" selected>À contacter (Nouveaux)</option>
                   <option value="contacte">Déjà contactés</option>
                   <option value="repondu">Répondu</option>
+                  <option value="desabonne">Désabonné</option>
+                  <option value="rejete">Rejeté (contrôle qualité)</option>
                   <option value="ignore">Ignoré</option>
                   <option value="">Tous</option>
                 </select>
