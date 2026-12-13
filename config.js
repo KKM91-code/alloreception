@@ -32,6 +32,6 @@ window.ALLO_CONFIG = {
   googleAdsId: "A_REMPLACER",
 
   // --- Anti-robot Cloudflare Turnstile (formulaires Gratuit et Contact, mode managed) ---
-  // Clé PUBLIQUE du site (Cloudflare Dashboard → Turnstile). Remplacer "CLÉ_DU_SITE" par la vraie clé.
-  turnstileCleSite: "CLÉ_DU_SITE"
+  // Clé PUBLIQUE du site (Cloudflare Dashboard → Turnstile).
+  turnstileCleSite: "0x4AAAAAAGtCDBhJQida6QQy"
 };
