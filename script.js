@@ -161,7 +161,8 @@ if (formDevis) {
     return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
   }
 
-  // Enregistre la demande dans la base (Supabase). Résultat : "ok", "limite", "echec" ou "absent".
+  // Enregistre la demande par la fonction « contact » du serveur.
+  // Résultat : "ok", "limite", "refus" (captcha ou champ invalide), "echec" (panne) ou "absent".
   // Les erreurs ne sont jamais avalées : elles sont renvoyées et notées (sans données personnelles).
   function enregistrerDemande(d, nomForfait, id) {
     var cfg = window.ALLO_CONFIG || {};
@@ -212,6 +213,10 @@ if (formDevis) {
       if (window.turnstile && turnstileContactWidgetId !== null) window.turnstile.reset(turnstileContactWidgetId);
       return r.json().catch(function () { return {}; }).then(function (j) {
         var limite = r.status === 429 || (j && j.message === "trop_de_demandes");
+        if (!limite && r.status === 400) {
+          console.warn("[Allo] Demande refusée par le serveur (code 400).");
+          return { etat: "refus", code: 400, erreur: (j && j.erreur) || "" };
+        }
         console.warn("[Allo] Demande non enregistrée dans la base (code " + r.status + (limite ? ", limite atteinte" : "") + ").");
         return { etat: limite ? "limite" : "echec", code: r.status };
       });
@@ -258,6 +263,13 @@ if (formDevis) {
     }
     var d = new FormData(formDevis);
     if (d.get("botcheck")) return; // robot
+    // Captcha pas encore réussi : le serveur refuserait la demande, on l'explique tout de suite
+    if (turnstileContactCle && !(window.turnstile && turnstileContactWidgetId !== null && window.turnstile.getResponse(turnstileContactWidgetId))) {
+      afficherDevis(window.turnstile
+        ? "Complétez la vérification anti-robot (case au-dessus du bouton), puis réessayez."
+        : "La vérification anti-robot ne s'est pas chargée. Rechargez la page, ou écrivez-nous directement à contact@alloreception.ca.", "erreur");
+      return;
+    }
     var nomForfait = noms[d.get("forfait")] || d.get("forfait");
     var sujet = "Demande de devis — " + d.get("entreprise") + " (" + nomForfait + ")";
     var corps =
@@ -278,7 +290,7 @@ if (formDevis) {
 
     enregistrerDemande(d, nomForfait, formDevis.dataset.idDemande)
       .then(function (base) {
-        if (base.etat === "limite") return { base: base, courriel: "non" };
+        if (base.etat === "limite" || base.etat === "refus") return { base: base, courriel: "non" };
         if (!cle) return { base: base, courriel: "absent" };
         return envoyerCourrielDevis(cle, d, sujet, nomForfait, base)
           .then(function (parti) { return { base: base, courriel: parti ? "ok" : "echec" }; });
@@ -286,6 +298,10 @@ if (formDevis) {
       .then(function (res) {
         if (res.base.etat === "limite") {
           afficherDevis("Vous avez déjà envoyé plusieurs demandes. Merci de patienter quelques minutes, ou écrivez-nous à contact@alloreception.ca.", "erreur");
+          return;
+        }
+        if (res.base.etat === "refus") {
+          afficherDevis(res.base.erreur || "Votre demande n'a pas été acceptée. Vérifiez les champs, puis réessayez.", "erreur");
           return;
         }
         // Succès seulement si la demande a VRAIMENT été reçue : enregistrée dans la base ou partie par courriel.

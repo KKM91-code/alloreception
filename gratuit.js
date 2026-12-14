@@ -26,6 +26,8 @@
         sitekey: turnstileCle,
         theme: "dark",
       });
+    } else {
+      setTimeout(monterTurnstile, 400);   // script de Cloudflare pas encore chargé
     }
   }
 
@@ -93,10 +95,13 @@
     var courrielSaisi = form.courriel.value.trim();
     var entrepriseSaisie = form.entreprise.value.trim();
     var jetonTurnstile = "";
-    if (turnstileCle && window.turnstile && turnstileWidgetId !== null) {
-      jetonTurnstile = window.turnstile.getResponse(turnstileWidgetId) || "";
+    if (turnstileCle) {
+      var captchaPret = window.turnstile && turnstileWidgetId !== null;
+      jetonTurnstile = captchaPret ? window.turnstile.getResponse(turnstileWidgetId) || "" : "";
       if (!jetonTurnstile) {
-        afficher("Veuillez compléter la vérification anti-robot avant d'envoyer.", "erreur");
+        afficher(captchaPret
+          ? "Veuillez compléter la vérification anti-robot avant d'envoyer."
+          : "La vérification anti-robot ne s'est pas chargée. Rechargez la page, puis réessayez.", "erreur");
         bouton.disabled = false;
         bouton.textContent = texteBouton;
         return;
@@ -116,7 +121,6 @@
       var d = await rep.json().catch(function () { return {}; });
       if (d.complet) { marquerComplet(); throw new Error(d.erreur); }
       if (!rep.ok) {
-        if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
         throw new Error(d.erreur || "L'inscription n'a pas pu être faite. Réessayez dans quelques minutes.");
       }
       dernierCourriel = courrielSaisi;
@@ -131,6 +135,8 @@
     } catch (err) {
       afficher(err.message, "erreur");
     } finally {
+      // Un jeton ne sert qu'une fois : il en faut un nouveau pour un autre essai ou pour corriger le courriel
+      if (window.turnstile && turnstileWidgetId !== null) window.turnstile.reset(turnstileWidgetId);
       bouton.disabled = false;
       bouton.textContent = texteBouton;
     }
