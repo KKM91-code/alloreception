@@ -1005,7 +1005,7 @@
         var pleine = nbMsg >= maxMsg;
         if (nom("e-minutes-titre")) nom("e-minutes-titre").textContent = "Appels gratuits utilisés";
         nom("e-minutes").textContent = Math.min(nbMsg, maxMsg) + " / " + maxMsg;
-        nom("e-minutes-detail").textContent = pleine ? "Tous vos appels gratuits sont utilisés." : "Il vous en reste " + (maxMsg - nbMsg) + " (3 min 20 s par appel de base, 2 min par appel bonus).";
+        /* BONUS-30-DEC */ nom("e-minutes-detail").textContent = pleine ? "Tous vos appels gratuits sont utilisés." : "Il vous en reste " + (maxMsg - nbMsg) + " (3 min 20 s par appel de base, 2 min par appel bonus).";
         nom("e-jauge").style.width = Math.min(100, Math.round(nbMsg / maxMsg * 100)) + "%";
         nom("e-jauge").classList.toggle("jauge-alerte", maxMsg - nbMsg <= 1);
         nom("alerte-texte").textContent = (pleine

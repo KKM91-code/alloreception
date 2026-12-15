@@ -61,7 +61,7 @@
         el("btn-apercu-marque").hidden = false;
       }
       if (el("btn-wa-invite")) {
-        var txtWa = "Bonjour ! Activez votre réceptionniste virtuelle 24/7 avec " + ag.nom_marque + " (3 appels gratuits sans carte) : " + urlInvite;
+        var txtWa = "Bonjour ! Activez votre réceptionniste virtuelle 24/7 avec " + ag.nom_marque + " (3 appels gratuits de 3 min 20 s, sans carte) : " + urlInvite;
         el("btn-wa-invite").href = "https://wa.me/?text=" + encodeURIComponent(txtWa);
       }
       var copier = function (btnId, val, labelOrig) {
