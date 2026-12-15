@@ -426,11 +426,11 @@
         : (nbNouveaux + " prospect(s) à contacter · " + nbContactes + " déjà contacté(s) masqué(s).");
       if (!action && !PROSPECTS.length && !chargerProspects._autoLance) {
         chargerProspects._autoLance = true;
-        chargerProspects("rechercher", { ville: "", secteur: "tous" });
+        chargerProspects("rechercher", { ville: "", secteur: "plombier_electricien" });
       }
     } catch (_) { if (info) info.textContent = "Prospection indisponible pour l'instant."; }
   }
-  var VILLES_AUTO = ["Ottawa", "Montréal", "Toronto", "New York", "Miami", "Paris", "Lyon", "Londres", "Bruxelles", "Genève", "Tokyo", "Sydney"];
+  var VILLES_AUTO = ["Ottawa", "Gatineau", "Montréal", "Toronto"];
   var idxAuto = 0;
   var chkAuto = document.getElementById("pr-auto");
   if (chkAuto) {
@@ -441,7 +441,7 @@
       if (!chkAuto.checked || document.getElementById("admin").hidden) return;
       var ville = VILLES_AUTO[idxAuto % VILLES_AUTO.length];
       idxAuto += 1;
-      chargerProspects("rechercher", { ville: ville, secteur: "tous" });
+      chargerProspects("rechercher", { ville: ville, secteur: "plombier_electricien" });
     }, 300000);
   }
   var btnRech = document.getElementById("pr-rechercher");

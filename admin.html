@@ -296,28 +296,18 @@
             </div>
             <p class="admin-intro">Recherche gratuite via OpenStreetMap. L'envoi automatique LCAP tourne du lundi au vendredi à 9 h 15 (plombiers &amp; électriciens, Ottawa-Gatineau) avec contrôle qualité et pause en un clic.</p>
             <div class="admin-filtres">
-              <label>Ville ou pays
-                <input id="pr-ville" list="pr-villes" value="" placeholder="Monde entier (ou ville / pays)">
+              <label>Ville (Ottawa, Gatineau, Montréal ou Toronto)
+                <input id="pr-ville" list="pr-villes" value="" placeholder="Ottawa, Gatineau, Montréal ou Toronto">
                 <datalist id="pr-villes">
                   <option value="Ottawa">
                   <option value="Gatineau">
                   <option value="Montréal">
-                  <option value="Québec">
                   <option value="Toronto">
-                  <option value="New York">
-                  <option value="Miami">
-                  <option value="Paris">
-                  <option value="Lyon">
-                  <option value="Londres">
-                  <option value="Bruxelles">
-                  <option value="Genève">
-                  <option value="Tokyo">
-                  <option value="Sydney">
                 </datalist>
               </label>
               <label>Secteur
                 <select id="pr-secteur">
-                  <option value="tous">Tous les secteurs</option>
+                  <option value="plombier_electricien" selected>Plombier + Électricien</option>
                   <option value="garage">Garage / Mécanique</option>
                   <option value="dentiste">Clinique dentaire</option>
                   <option value="clinique">Clinique / Santé</option>
