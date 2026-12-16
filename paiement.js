@@ -82,7 +82,8 @@
     dialog.classList.add("integre");
     $("checkout").innerHTML = '<p class="checkout-chargement">Chargement du paiement sécurisé…</p>';
     var numero = ++demande;
-    var choix = { forfait: etat.forfait, periode: etat.periode, conditions: VERSION_CONDITIONS };
+    var choix = { forfait: etat.forfait, periode: etat.periode, conditions: VERSION_CONDITIONS,
+      marque: new URLSearchParams(location.search).get("marque") || sessionStorage.getItem("allo-marque-slug") || "" };
 
     chargerStripe().then(function (stripe) {
       return stripe.initEmbeddedCheckout({
