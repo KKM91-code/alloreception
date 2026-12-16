@@ -17,7 +17,7 @@
     premium:   { nom: "Premium",   mensuel: 399, annuel: 3990 }
   };
   // Version des conditions et de la politique : la même que dans la fonction creer-paiement
-  var VERSION_CONDITIONS = "2026-11-28";
+  var VERSION_CONDITIONS = "2026-12-16";
 
   var C = window.ALLO_CONFIG || {};
   var cleStripe = C.stripeClePublique && C.stripeClePublique !== "A_REMPLACER" ? C.stripeClePublique : "";

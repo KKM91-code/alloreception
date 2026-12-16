@@ -25,7 +25,7 @@
       courriel.textContent = "contact@alloreception.ca";
       z.textContent = "";
       z.append("En vous inscrivant, vous acceptez que l'agence ", nom,
-        " voie les informations de votre compte (nom de l'entreprise, courriel, forfait, minutes utilisées). Vous pouvez y mettre fin à tout moment en écrivant à ",
+        " voie les informations de votre compte (nom de l'entreprise, courriel, forfait, état du compte, numéro de la réceptionniste, minutes utilisées, date d'inscription), afin de vous accompagner et de calculer sa commission. Elle n'a pas accès à vos appels, à leurs transcriptions ni à vos données de paiement. Vous pouvez y mettre fin à tout moment en écrivant à ",
         courriel, ".");
       z.hidden = false;
     });
