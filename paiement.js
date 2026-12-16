@@ -49,7 +49,11 @@
 
   // ---------- Case « J'accepte les conditions » ----------
   // Le paiement (intégré ou lien de secours) n'apparaît qu'une fois la case cochée.
-  function accepte() { return $("p-accepte").checked; }
+  // Lien d'agence : sa case (ajoutée par marque-avis.js) doit aussi être cochée
+  function accepte() {
+    var agence = dialog.querySelector(".case-agence");
+    return $("p-accepte").checked && (!agence || agence.checked);
+  }
   function majAcceptation() {
     dialog.classList.toggle("non-accepte", !accepte());
     $("p-lien-stripe").setAttribute("aria-disabled", accepte() ? "false" : "true");
@@ -82,8 +86,8 @@
     dialog.classList.add("integre");
     $("checkout").innerHTML = '<p class="checkout-chargement">Chargement du paiement sécurisé…</p>';
     var numero = ++demande;
-    var choix = { forfait: etat.forfait, periode: etat.periode, conditions: VERSION_CONDITIONS,
-      marque: window.alloMarque || "" };
+    var choix = { forfait: etat.forfait, periode: etat.periode, conditions: VERSION_CONDITIONS };
+    Object.assign(choix, window.alloConsentement ? window.alloConsentement(dialog) : {});
 
     chargerStripe().then(function (stripe) {
       return stripe.initEmbeddedCheckout({
@@ -127,6 +131,9 @@
   });
 
   $("p-accepte").addEventListener("change", preparerPaiement);
+  dialog.addEventListener("change", function (e) { if (e.target.classList.contains("case-agence")) preparerPaiement(); });
+  // La case d'agence arrive après la réponse du serveur : si la fenêtre est déjà ouverte, on revérifie
+  document.addEventListener("allo-avis-agence", function () { if (dialog.open) preparerPaiement(); });
   $("p-lien-stripe").addEventListener("click", function (e) { if (!accepte()) e.preventDefault(); });
 
   dialog.querySelectorAll('input[name="p-periode"]').forEach(function (r) {

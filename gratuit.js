@@ -116,8 +116,8 @@
           entreprise: entrepriseSaisie,
           conditions: form.conditions.checked,
           turnstile: jetonTurnstile,
-          // Lien d'agence : rempli par marque-avis.js seulement si l'avis est affiché
-          marque: window.alloMarque || "",
+          // Lien d'agence : envoyé seulement si la case de l'agence est cochée (marque-avis.js)
+          ...(window.alloConsentement ? window.alloConsentement(form) : {}),
         }),
       });
       var d = await rep.json().catch(function () { return {}; });
