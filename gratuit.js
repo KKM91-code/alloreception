@@ -116,8 +116,8 @@
           entreprise: entrepriseSaisie,
           conditions: form.conditions.checked,
           turnstile: jetonTurnstile,
-          // Lien d'agence (?marque=) : le serveur vérifie l'agence et l'enregistre
-          marque: new URLSearchParams(location.search).get("marque") || sessionStorage.getItem("allo-marque-slug") || "",
+          // Lien d'agence : rempli par marque-avis.js seulement si l'avis est affiché
+          marque: window.alloMarque || "",
         }),
       });
       var d = await rep.json().catch(function () { return {}; });

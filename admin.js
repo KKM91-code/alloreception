@@ -61,8 +61,9 @@
           : '<td class="mono">' + esc(c.installation_complete ? "—" : "à installer") + "</td>") +
         "<td>" + esc(c.appels_ce_mois) + "</td>" +
         "<td>" + (c.stripe_url ? '<button type="button" class="bouton bouton-contour-clair bouton-petit bouton-stripe" data-idx="' + esc(liste.indexOf(c)) + '">Ouvrir</button>' : "—") + "</td>" +
+        (c.agence != null ? "<td>" + esc(c.agence) + ' <button type="button" class="bouton bouton-contour-clair bouton-petit bouton-detacher" data-id="' + esc(c.id) + '">Détacher de l\'agence</button></td>' : "<td>—</td>") +
         "</tr>";
-    }).join("") : '<tr><td colspan="8" class="vide-admin">Aucun client pour l\'instant.</td></tr>';
+    }).join("") : '<tr><td colspan="9" class="vide-admin">Aucun client pour l\'instant.</td></tr>';
     var dlgStripe = document.getElementById("dialog-stripe");
     if (dlgStripe) {
       var btnFermer = document.getElementById("fermer-stripe");
@@ -89,6 +90,17 @@
         });
       });
     }
+    // Bouton « Détacher de l'agence » : avec confirmation, le client ne sera pas rattaché de nouveau
+    corps.querySelectorAll(".bouton-detacher").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        if (b.disabled || !window.confirm("Détacher ce client de son agence ? L'agence ne verra plus son compte.")) return;
+        b.disabled = true;
+        var r = await sb.functions.invoke("admin-clients?forceFunctionRegion=ca-central-1", { body: { action: "detacher", entreprise_id: b.getAttribute("data-id") } });
+        var reussi = !r.error && r.data && r.data.ok;
+        await charger().catch(function () {});
+        message(reussi ? "Client détaché de son agence ✔" : "Le détachement a échoué. Réessayez.", reussi ? "succes" : "erreur");
+      });
+    });
     // Bouton « Créer le numéro » d'un client en attente (un seul envoi à la fois)
     corps.querySelectorAll(".bouton-numero").forEach(function (b) {
       b.addEventListener("click", async function () {
