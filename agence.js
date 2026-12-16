@@ -140,6 +140,7 @@
           prix_revente_defaut: Number(form.prix_revente_defaut.value || 249)
         };
         var r = await sb.from("agences_portail").upsert(payload, { onConflict: "user_id" }).select().single();
+        if (r.error && r.error.code === "42501") return msg("Votre agence doit d'abord être validée par Allo Réception. Écrivez-nous à contact@alloreception.ca.", "erreur");
         if (r.error) return msg("Impossible d'enregistrer : " + (r.error.message || "vérifiez que cet identifiant URL n'est pas déjà pris."), "erreur");
         msg("Marque blanche enregistrée ✔ Votre lien personnalisé est actif !", "succes");
         afficherLiens(r.data);
