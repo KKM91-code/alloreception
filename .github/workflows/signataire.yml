@@ -1,0 +1,46 @@
+name: Signataire
+
+# pull_request_target : le workflow et signataires.txt sont lus sur main (la base),
+# jamais sur la branche de l'auteur. Une pull request ne peut donc pas les modifier
+# pour se laisser passer. Aucun code de la pull request n'est exécuté ici.
+on:
+  pull_request_target:
+    branches: [main]
+    types: [opened, reopened, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  signataire:
+    name: signataire
+    runs-on: ubuntu-latest
+    steps:
+      - name: Récupérer la liste des signataires (branche main)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          sparse-checkout: .github/signataires.txt
+          persist-credentials: false
+
+      - name: Vérifier que l'auteur a signé l'entente
+        env:
+          AUTEUR: ${{ github.event.pull_request.user.login }}
+        run: |
+          case "${AUTEUR,,}" in
+            tomtjeck-alt|dependabot\[bot\]|github-actions\[bot\])
+              echo "Compte toujours accepté : $AUTEUR."
+              exit 0 ;;
+          esac
+          while IFS= read -r ligne || [ -n "$ligne" ]; do
+            ligne="${ligne%$'\r'}"
+            ligne="${ligne#"${ligne%%[![:space:]]*}"}"
+            ligne="${ligne%"${ligne##*[![:space:]]}"}"
+            case "$ligne" in ''|'#'*) continue ;; esac
+            if [ "${ligne,,}" = "${AUTEUR,,}" ]; then
+              echo "$AUTEUR a signé l'entente."
+              exit 0
+            fi
+          done < .github/signataires.txt
+          echo "::error::Signez d'abord l'entente de confidentialité sur alloreception.ca pour pouvoir continuer."
+          exit 1
