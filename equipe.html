@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Espace Équipe — Alloreception.ca</title>
+  <meta name="description" content="Portail réservé aux collaborateurs autorisés d'Allo Réception (identifiant professionnel @alloreception.ca obligatoire).">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=64">
+</head>
+<body data-page="equipe">
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <nav class="menu" id="menu">
+        <a href="/">Retour au site</a>
+        <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-compte">
+      <div class="conteneur conteneur-compte">
+
+        <div id="bloc-connexion" class="carte-compte">
+          <p class="surtitre">Accès collaborateur</p>
+          <h1>Espace Équipe</h1>
+          <p style="font-size:.92rem;opacity:.85;margin-bottom:16px">
+            Connexion réservée exclusivement aux identifiants professionnels <strong>@alloreception.ca</strong>.
+          </p>
+          <p id="message" class="message" hidden></p>
+          <form id="form-equipe-connexion" class="formulaire">
+            <label>Identifiant professionnel (@alloreception.ca)
+              <input type="email" name="courriel" placeholder="prenom@alloreception.ca" autocomplete="username" required>
+            </label>
+            <label>Mot de passe
+              <input type="password" name="motdepasse" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="bouton bouton-jaune">Se connecter</button>
+          </form>
+        </div>
+
+        <div id="bloc-espace" class="carte-compte" style="max-width:760px;text-align:left" hidden>
+          <p class="surtitre">Espace collaborateur sécurisé</p>
+          <h1 id="eq-nom">Bienvenue</h1>
+          <p id="eq-meta" style="font-size:.92rem;opacity:.85;margin-bottom:18px"></p>
+          <p id="eq-message" class="message" hidden></p>
+
+          <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
+            <p style="margin:0 0 6px;font-weight:700">Règles de contribution GitHub</p>
+            <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.5">
+              <li>Travaillez uniquement sur votre branche personnelle puis ouvrez une Pull Request vers <code>main</code>.</li>
+              <li>Ne jamais inscrire de clé, mot de passe ou donnée personnelle dans le code ou les commits.</li>
+              <li>Aucune publication directe sans validation du propriétaire.</li>
+            </ul>
+          </div>
+
+          <h2 style="margin:0 0 12px;font-size:1.2rem">Vos tâches assignées</h2>
+          <div id="eq-taches" style="display:grid;gap:12px;margin-bottom:24px"></div>
+
+          <details style="border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
+            <summary style="cursor:pointer;font-weight:600">Changer mon mot de passe</summary>
+            <form id="form-changer-mdp" class="formulaire" style="margin-top:12px">
+              <label>Nouveau mot de passe (10 caractères minimum)
+                <input type="password" name="nouveau" minlength="10" autocomplete="new-password" required>
+              </label>
+              <button type="submit" class="bouton bouton-bleu bouton-petit">Mettre à jour le mot de passe</button>
+            </form>
+          </details>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js?v=18"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
+  <script src="equipe.js?v=1"></script>
+</body>
+</html>
