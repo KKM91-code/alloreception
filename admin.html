@@ -48,7 +48,7 @@
             </div>
           </div>
           <nav class="admin-nav" aria-label="Pages du tableau de bord">
-            <a href="#systeme" data-vers="systeme">Système</a><a href="#pilote" data-vers="pilote">Agent Pilote</a><a href="#jumeau" data-vers="jumeau">Jumeau commercial</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
+            <a href="#systeme" data-vers="systeme">Système</a><a href="#pilote" data-vers="pilote">Agent Pilote</a><a href="#jumeau" data-vers="jumeau">Jumeau commercial</a><a href="#clients" data-vers="clients">Clients</a><a href="#prospects" data-vers="prospects">Prospects</a><a href="#equipe" data-vers="equipe">Équipe</a><a href="#visiteurs" data-vers="visiteurs">Visiteurs</a><a href="#travaux" data-vers="travaux">Travaux</a><a href="#a-realiser" data-vers="a-realiser">À réaliser</a><a href="#comptes" data-vers="comptes">Comptes à payer</a><a href="#evolution" data-vers="evolution">Évolution</a>
           </nav>
           <section class="admin-bloc admin-page" data-page="pilote" aria-labelledby="titre-pilote" hidden>
             <div class="etat-entete">
@@ -374,6 +374,81 @@
               </div>
             </details>
           </section>
+
+          <section class="admin-bloc admin-page" data-page="equipe" aria-labelledby="titre-equipe" hidden>
+            <h2 class="admin-titre" id="titre-equipe">Équipe &amp; Collaborateurs <span class="etat-direct">@alloreception.ca uniquement</span></h2>
+            <p class="admin-intro">Créez les accès dédiés (page <a href="equipe.html" target="_blank" rel="noopener">equipe.html</a>) et assignez progressivement les tâches à Kandjiep, Dabady et votre futur 3e collaborateur. Aucun accès client, Stripe ou serveur privé.</p>
+            <p id="eq-admin-msg" class="message" hidden></p>
+
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-bottom:22px">
+              <form id="form-admin-creer-collab" class="formulaire" style="padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03)">
+                <h3 style="margin:0 0 10px">1. Créer / activer un collaborateur</h3>
+                <label>Courriel professionnel (@alloreception.ca)
+                  <input type="email" name="courriel" placeholder="prenom@alloreception.ca" required>
+                </label>
+                <label>Nom complet
+                  <input type="text" name="nom" placeholder="Ex. Kandjiep" required>
+                </label>
+                <label>Pseudo GitHub (optionnel)
+                  <input type="text" name="pseudo_github" placeholder="Ex. KKM91">
+                </label>
+                <label>Rôle principal
+                  <select name="role">
+                    <option value="site_ui_ux">Site web, Design &amp; UI/UX (Développeur)</option>
+                    <option value="croissance_contenu">Communication bilingue, Étudiants &amp; Croissance</option>
+                    <option value="securite_qa">Sécurité, Tests &amp; Qualité (QA)</option>
+                    <option value="general">Collaborateur général</option>
+                  </select>
+                </label>
+                <button type="submit" class="bouton bouton-jaune bouton-petit">Créer l'accès + mot de passe temporaire</button>
+              </form>
+
+              <form id="form-admin-creer-tache" class="formulaire" style="padding:16px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03)">
+                <h3 style="margin:0 0 10px">2. Assigner une tâche</h3>
+                <label>Collaborateur
+                  <select name="collaborateur_id" id="eq-admin-select-collab" required></select>
+                </label>
+                <label>Titre de la tâche
+                  <input type="text" name="titre" placeholder="Ex. Suivi des étudiants anglophones Riipen" required>
+                </label>
+                <label>Détails &amp; échéance
+                  <textarea name="description" rows="3" placeholder="Objectif, livrable attendu et date limite…"></textarea>
+                </label>
+                <label>Priorité
+                  <select name="priorite">
+                    <option value="haute">Haute</option>
+                    <option value="normale" selected>Normale</option>
+                    <option value="basse">Basse</option>
+                  </select>
+                </label>
+                <button type="submit" class="bouton bouton-bleu bouton-petit">Assigner la tâche</button>
+              </form>
+            </div>
+
+            <h3 style="margin:0 0 10px">Collaborateurs enregistrés</h3>
+            <div class="tableau-conteneur tableau-admin" style="margin-bottom:20px">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Nom</th><th scope="col">Identifiant</th><th scope="col">Rôle</th><th scope="col">Entente</th><th scope="col">Statut</th></tr></thead>
+                <tbody id="eq-admin-liste-collabs"></tbody>
+              </table>
+            </div>
+
+            <h3 style="margin:0 0 10px">Tâches en cours</h3>
+            <div class="tableau-conteneur tableau-admin" style="margin-bottom:20px">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Collaborateur</th><th scope="col">Tâche</th><th scope="col">Priorité</th><th scope="col">Statut</th></tr></thead>
+                <tbody id="eq-admin-liste-taches"></tbody>
+              </table>
+            </div>
+
+            <h3 style="margin:0 0 10px">Journal quotidien &amp; Vision de l'équipe (validés ou en attente)</h3>
+            <div class="tableau-conteneur tableau-admin">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Jour</th><th scope="col">Collaborateur</th><th scope="col">Type</th><th scope="col">Avancée / Vision</th><th scope="col">Validation</th></tr></thead>
+                <tbody id="eq-admin-liste-historique"></tbody>
+              </table>
+            </div>
+          </section>
           <p class="note-compte" id="tb-maj"></p>
         </div>
       </div>
@@ -420,5 +495,6 @@
   <script src="anim.js?v=27"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="admin.js?v=25"></script>
+  <script src="admin-equipe.js?v=2"></script>
 </body>
 </html>

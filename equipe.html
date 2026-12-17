@@ -66,6 +66,23 @@
           <h2 style="margin:0 0 12px;font-size:1.2rem">Vos tâches assignées</h2>
           <div id="eq-taches" style="display:grid;gap:12px;margin-bottom:24px"></div>
 
+          <h2 style="margin:0 0 10px;font-size:1.2rem">Avancée du jour &amp; Ma vision</h2>
+          <form id="form-eq-journal" class="formulaire" style="padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);margin-bottom:16px">
+            <label>Type de note
+              <select name="type">
+                <option value="journal">Avancée du jour (tâche / code / action)</option>
+                <option value="vision">Idée / Ma vision pour Allo Réception</option>
+              </select>
+            </label>
+            <label>Ce que j'ai avancé ou ce que je propose
+              <textarea name="contenu" rows="3" placeholder="Ex. Page garage testée sur mobile, ou idée d'amélioration…" required></textarea>
+            </label>
+            <button type="submit" class="bouton bouton-jaune bouton-petit">Enregistrer dans mon journal</button>
+          </form>
+
+          <h3 style="margin:0 0 10px;font-size:1.05rem">Mon historique journalier</h3>
+          <div id="eq-historique" style="display:grid;gap:10px;margin-bottom:24px"></div>
+
           <details style="border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
             <summary style="cursor:pointer;font-weight:600">Changer mon mot de passe</summary>
             <form id="form-changer-mdp" class="formulaire" style="margin-top:12px">
@@ -83,6 +100,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=1"></script>
+  <script src="equipe.js?v=2"></script>
 </body>
 </html>

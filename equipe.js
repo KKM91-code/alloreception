@@ -16,9 +16,11 @@
   const msgEspace = document.getElementById("eq-message");
   const formConnexion = document.getElementById("form-equipe-connexion");
   const formMdp = document.getElementById("form-changer-mdp");
+  const formJournal = document.getElementById("form-eq-journal");
   const elNom = document.getElementById("eq-nom");
   const elMeta = document.getElementById("eq-meta");
   const elTaches = document.getElementById("eq-taches");
+  const elHistorique = document.getElementById("eq-historique");
 
   function estCourrielPro(mail) {
     return /^[a-z0-9._%+-]+@alloreception\.ca$/i.test(String(mail || "").trim());
@@ -86,7 +88,8 @@
         try {
           afficherMsg(msgEspace, "", false);
           await appelerServeur({ action: "maj_tache", id: t.id, statut: select.value });
-          afficherMsg(msgEspace, "Statut de la tâche mis à jour.", false);
+          afficherMsg(msgEspace, "Statut de la tâche mis à jour et consigné dans votre journal.", false);
+          await chargerEspace();
         } catch (err) {
           afficherMsg(msgEspace, err.message, true);
         }
@@ -94,6 +97,37 @@
       barre.appendChild(select);
       carte.appendChild(barre);
       elTaches.appendChild(carte);
+    }
+  }
+
+  function rendreHistorique(entrees) {
+    if (!elHistorique) return;
+    elHistorique.textContent = "";
+    if (!entrees.length) {
+      const p = document.createElement("p");
+      p.style.opacity = "0.8";
+      p.textContent = "Aucune avancée enregistrée pour le moment.";
+      elHistorique.appendChild(p);
+      return;
+    }
+    const libType = { journal: "Avancée", vision: "Vision / Idée", tache: "Tâche", connexion: "Connexion" };
+    for (const e of entrees) {
+      const bloc = document.createElement("div");
+      bloc.style.cssText = "padding:12px 14px;border-radius:10px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.02)";
+      const entete = document.createElement("div");
+      entete.style.cssText = "display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:.82rem;opacity:.85;margin-bottom:4px";
+      const gauche = document.createElement("strong");
+      gauche.textContent = `${e.jour} · ${libType[e.type] || e.type}`;
+      const droite = document.createElement("span");
+      droite.textContent = e.valide ? "Validé ✅" : "En attente de revue";
+      entete.appendChild(gauche);
+      entete.appendChild(droite);
+      const corps = document.createElement("p");
+      corps.style.cssText = "margin:0;font-size:.92rem;white-space:pre-wrap";
+      corps.textContent = e.contenu;
+      bloc.appendChild(entete);
+      bloc.appendChild(corps);
+      elHistorique.appendChild(bloc);
     }
   }
 
@@ -123,6 +157,7 @@
       const entente = res.profil.entente_signee ? "Entente signée ✅" : "Entente en attente de signature";
       elMeta.textContent = `${res.profil.courriel} · Rôle : ${res.profil.role_libelle} · ${entente}`;
       rendreTaches(res.taches || []);
+      rendreHistorique(res.historique || []);
     } catch (err) {
       await sb.auth.signOut();
       blocConnexion.hidden = false;
@@ -147,6 +182,23 @@
       return;
     }
     await chargerEspace();
+  });
+
+  formJournal?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    afficherMsg(msgEspace, "", false);
+    try {
+      await appelerServeur({
+        action: "ajouter_entree",
+        type: formJournal.type.value,
+        contenu: formJournal.contenu.value,
+      });
+      formJournal.reset();
+      afficherMsg(msgEspace, "Avancée enregistrée dans votre journal quotidien.", false);
+      await chargerEspace();
+    } catch (err) {
+      afficherMsg(msgEspace, err.message, true);
+    }
   });
 
   formMdp?.addEventListener("submit", async (e) => {
