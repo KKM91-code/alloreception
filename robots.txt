@@ -3,7 +3,9 @@ Allow: /
 Disallow: /admin.html
 Disallow: /connexion.html
 Disallow: /desinscription.html
+Disallow: /equipe.html
 Disallow: /espace-client.html
+Disallow: /etudiants.html
 Disallow: /installation.html
 Disallow: /merci.html
 
