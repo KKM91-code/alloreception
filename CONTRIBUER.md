@@ -1,33 +1,38 @@
 # Comment proposer une modification
 
 Dépôt : https://github.com/tomtjeck-alt/alloreception
+La branche `main` est le site en ligne. Tu proposes, le propriétaire approuve.
 
-Tu ne modifies jamais le dépôt principal directement. Tu proposes, et le propriétaire valide.
+## Étape 0 : signer l'entente d'abord (obligatoire)
+Signe l'entente de confidentialité sur alloreception.ca avant de commencer. Tant que le propriétaire n'a pas ajouté ton compte à la liste des signataires, le contrôle « signataire » échoue et ta pull request ne peut pas être fusionnée.
 
-## 1. Faire un fork (ta copie, une seule fois)
-Ouvre le lien ci-dessus, connecte-toi à GitHub, puis clique sur **Fork**.
+## Une seule fois
+Accepte l'invitation : https://github.com/tomtjeck-alt/alloreception/invitations
 
-## 2. Copier ton fork sur ton ordinateur
-    git clone https://github.com/TON-IDENTIFIANT/alloreception.git
+    git clone https://github.com/tomtjeck-alt/alloreception.git
     cd alloreception
 
-## 3. Créer une branche (une par changement)
-Avant, clique sur **Sync fork** sur la page de ton fork, puis :
+## Pour chaque changement : ta propre branche
+Tu ne pousses jamais directement sur `main`. Chaque changement a sa branche, qui porte ton prénom.
 
     git switch main
     git pull
-    git switch -c corriger-titre-accueil
-
-## 4. Enregistrer et envoyer
+    git switch -c ton-prenom/sujet-du-changement
     git add NOM-DU-FICHIER
-    git commit -m "Corrige le titre de l'accueil"
-    git push -u origin corriger-titre-accueil
+    git commit -m "Ce que le changement fait"
+    git push -u origin ton-prenom/sujet-du-changement
 
-## 5. Ouvrir une pull request
-Sur GitHub, clique sur **Compare & pull request**. Explique ce que tu as changé et pourquoi.
-Attends l'approbation du propriétaire.
+Exemple de nom de branche : `dabady/corriger-titre-accueil`.
+
+## Ouvrir une pull request vers main
+Sur GitHub, clique sur **Compare & pull request** et écris :
+- ton nom ;
+- ce que tu as changé et pourquoi ;
+- les fichiers touchés et comment tu as testé.
+
+Le propriétaire relit, approuve et fusionne. Le contrôle « signataire » doit être vert. Il reporte ton nom et ton changement dans son journal PASSATION.md.
 
 ## Règles
 - Ne mets **jamais** de clé, de jeton ou de mot de passe dans le code.
 - N'ajoute aucun renseignement sur un client : ce dépôt est public.
-- Décris chaque changement dans la pull request. Le propriétaire le note dans le journal PASSATION.md.
+- Ne modifie pas les releases ni les fichiers téléchargeables (APK).
