@@ -3,10 +3,10 @@
   "use strict";
 
   const cfg = window.ALLO_CONFIG || {};
-  if (!cfg.SUPABASE_URL || !cfg.SUPABASE_ANON_KEY || !window.supabase) return;
+  if (!cfg.supabaseUrl || !cfg.supabaseCleAnon || !window.supabase) return;
 
-  const sb = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
-  const URL_FN = `${cfg.SUPABASE_URL.replace(/\/+$/, "")}/functions/v1/collaborateurs`;
+  const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseCleAnon);
+  const URL_FN = `${cfg.supabaseUrl.replace(/\/+$/, "")}/functions/v1/collaborateurs`;
 
   const msg = document.getElementById("eq-admin-msg");
   const formCollab = document.getElementById("form-admin-creer-collab");
@@ -32,7 +32,7 @@
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "apikey": cfg.SUPABASE_ANON_KEY,
+        "apikey": cfg.supabaseCleAnon,
         "Authorization": `Bearer ${jeton}`,
       },
       body: JSON.stringify(corps),
