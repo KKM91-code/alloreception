@@ -378,16 +378,23 @@
             </div>
           </section>
 
-          <!-- 11. ÉVOLUTION -->
+          <!-- 11. ÉVOLUTION (SPÉCIFIQUE AU COLLABORATEUR CONNECTÉ) -->
           <section class="admin-bloc admin-page" data-page="evolution" aria-labelledby="titre-evolution" hidden>
-            <h2 class="admin-titre" id="titre-evolution">Évolution : changements publiés par jour</h2>
-            <div class="admin-legende"><span><i class="leg-site"></i>Site</span><span><i class="leg-serveur"></i>Serveur</span></div>
+            <h2 class="admin-titre" id="titre-evolution">Mon évolution : mon activité par jour</h2>
+            <p class="admin-intro">Suivi personnel de vos tâches approuvées, points et entrées de journal (visible uniquement pour votre compte).</p>
+            <div class="grille-stats grille-admin" style="margin-bottom:16px">
+              <div class="stat"><p class="mono">Tâches approuvées</p><p class="stat-val" id="ev-taches">—</p></div>
+              <div class="stat"><p class="mono">Mes points</p><p class="stat-val" id="ev-points" style="color:var(--vert)">—</p></div>
+              <div class="stat"><p class="mono">Entrées de journal</p><p class="stat-val" id="ev-entrees">0</p></div>
+              <div class="stat"><p class="mono">Entrées validées</p><p class="stat-val" id="ev-valides" style="color:var(--jaune)">0</p></div>
+            </div>
+            <div class="admin-legende"><span><i class="leg-site"></i>Validées</span><span><i class="leg-serveur"></i>En attente de revue</span></div>
             <div class="admin-graphe" id="tb-graphe"></div>
             <details class="admin-details" open>
-              <summary>Voir chaque changement publié</summary>
+              <summary>Voir mon historique détaillé</summary>
               <div class="tableau-conteneur tableau-admin">
                 <table class="comparatif tableau-texte">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Heure</th><th scope="col">Partie</th><th scope="col">Changement</th></tr></thead>
+                  <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col">Avancée / Vision</th></tr></thead>
                   <tbody id="tb-historique"></tbody>
                 </table>
               </div>
@@ -402,6 +409,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=9"></script>
+  <script src="equipe.js?v=10"></script>
 </body>
 </html>

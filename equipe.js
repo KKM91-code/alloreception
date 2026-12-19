@@ -261,35 +261,41 @@
     }
   }
 
-  function afficherEvolution() {
-    const h = TB.historique;
+  function afficherEvolutionPersonnelle(entrees) {
+    const liste = Array.isArray(entrees) ? entrees : [];
+    const validesTotal = liste.filter((e) => e.valide).length;
+    setText("ev-entrees", liste.length);
+    setText("ev-valides", validesTotal);
+
     const parJour = {};
-    h.forEach((r) => {
-      if (!r.date) return;
-      parJour[r.date] = parJour[r.date] || { Site: 0, Serveur: 0 };
-      const part = r.partie === "Serveur" ? "Serveur" : "Site";
-      parJour[r.date][part] = (parJour[r.date][part] || 0) + 1;
+    liste.forEach((e) => {
+      const d = String(e.jour || "").slice(0, 10);
+      if (!d) return;
+      parJour[d] = parJour[d] || { valides: 0, attente: 0 };
+      if (e.valide) parJour[d].valides += 1;
+      else parJour[d].attente += 1;
     });
     const jours = Object.keys(parJour).sort();
     let max = 1;
-    jours.forEach((d) => { max = Math.max(max, parJour[d].Site + parJour[d].Serveur); });
+    jours.forEach((d) => { max = Math.max(max, parJour[d].valides + parJour[d].attente); });
     const g = 14, larg = 54, L = Math.max(640, jours.length * larg + g * 2), H = 236, b = 36;
-    let svg = `<svg viewBox="0 0 ${L} ${H}" style="width:${L}px;min-width:100%;height:auto;display:block" role="img" aria-label="Changements publiés par jour, site et serveur">`;
+    let svg = `<svg viewBox="0 0 ${L} ${H}" style="width:${L}px;min-width:100%;height:auto;display:block" role="img" aria-label="Mon activité par jour : validées et en attente">`;
     jours.forEach((d, i) => {
-      const x = g + i * larg + 10, w = larg - 20, s = parJour[d].Site, v = parJour[d].Serveur;
+      const x = g + i * larg + 10, w = larg - 20, s = parJour[d].valides, v = parJour[d].attente;
       const hs = (s / max) * (H - b - 28), hv = (v / max) * (H - b - 28), y0 = H - b;
-      svg += `<rect class="barre-serveur" rx="3" x="${x}" y="${y0 - hv}" width="${w}" height="${hv}"><title>${esc(jour(d))} : ${v} serveur</title></rect>`;
-      svg += `<rect class="barre-site" rx="3" x="${x}" y="${y0 - hv - hs}" width="${w}" height="${hs}"><title>${esc(jour(d))} : ${s} site</title></rect>`;
+      svg += `<rect class="barre-serveur" rx="3" x="${x}" y="${y0 - hv}" width="${w}" height="${hv}"><title>${esc(jour(d))} : ${v} en attente</title></rect>`;
+      svg += `<rect class="barre-site" rx="3" x="${x}" y="${y0 - hv - hs}" width="${w}" height="${hs}"><title>${esc(jour(d))} : ${s} validée(s)</title></rect>`;
       svg += `<text class="graphe-total" x="${x + w / 2}" y="${y0 - hv - hs - 7}">${s + v}</text>`;
       svg += `<text class="graphe-axe" font-size="11" x="${x + w / 2}" y="${H - 12}">${esc(jour(d).replace(/ \d{4}$/, ""))}</text>`;
     });
     const graphe = document.getElementById("tb-graphe");
-    if (graphe) graphe.innerHTML = jours.length ? `<div style="overflow-x:auto;padding-bottom:6px">${svg}</svg></div>` : '<p class="vide-admin">Aucune publication.</p>';
+    if (graphe) graphe.innerHTML = jours.length ? `<div style="overflow-x:auto;padding-bottom:6px">${svg}</svg></div>` : '<p class="vide-admin">Aucune activité enregistrée pour le moment.</p>';
+    const libType = { journal: "Avancée", vision: "Vision / Idée", tache: "Tâche", connexion: "Connexion" };
     const histo = document.getElementById("tb-historique");
     if (histo) {
-      histo.innerHTML = h.length
-        ? h.map((r) => `<tr><td class="nowrap">${esc(jour(r.date))}</td><td class="nowrap">${esc(r.heure || "")}</td><td>${esc(r.partie || "")}</td><td>${esc(r.changement || "")}</td></tr>`).join("")
-        : ligneVide(4, "Aucune publication.");
+      histo.innerHTML = liste.length
+        ? liste.map((e) => `<tr><td class="nowrap">${esc(jour(e.jour))}</td><td class="nowrap">${esc(libType[e.type] || e.type || "")}</td><td>${e.valide ? pastille("Validé", "pastille-ok") : pastille("En attente", "pastille-attention")}</td><td>${esc(e.contenu || "")}</td></tr>`).join("")
+        : ligneVide(4, "Aucune activité enregistrée pour le moment.");
     }
   }
 
@@ -401,7 +407,6 @@
       }
       afficherTravaux();
       afficherTachesProjet();
-      afficherEvolution();
     } catch (_) {
       /* non bloquant : Mon espace reste toujours accessible */
     }
@@ -504,6 +509,8 @@
       setText("prog-detail", p.mes_points + " point(s) sur " + p.total_points);
       setText("prog-clients", p.clients_payants);
       setText("prog-objectif", p.prochain_objectif ? "Prochain objectif : " + p.prochain_objectif : "Objectif de 200 atteint");
+      setText("ev-taches", p.taches_approuvees);
+      setText("ev-points", `${p.mes_points} pt (${String(p.pourcentage).replace(".", ",")} %)`);
       bloc.hidden = false;
     } catch (_) {
       bloc.hidden = true;
@@ -545,6 +552,7 @@
         setText("kpi-taches-term", res.suivi.faites);
       }
       rendreHistorique(res.historique || []);
+      afficherEvolutionPersonnelle(res.historique || []);
       chargerProgression();
 
       const ongletInit = location.hash.replace(/^#/, "");
