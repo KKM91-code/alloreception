@@ -51,7 +51,11 @@
       return "<tr>" +
         '<th scope="row">' + esc(c.nom) + "</th>" +
         "<td>" + esc(c.courriel) + "</td>" +
-        "<td>" + esc(c.forfait) + "</td>" +
+        "<td>" + esc(c.forfait) +
+          (c.statut_code === "gratuit"
+            ? (c.bonus_accorde ? '<br><span class="etat-pastille">Bonus accordé ✅</span>'
+              : '<br><button type="button" class="bouton bouton-contour-clair bouton-petit bouton-bonus" data-id="' + esc(c.id) + '">Accorder le bonus</button>')
+            : "") + "</td>" +
         '<td><span class="pastille-statut statut-' + esc(c.statut_code) + '">' + esc(c.statut) + "</span></td>" +
         "<td>" + esc(date) + "</td>" +
         (c.numero ? '<td class="mono">' + esc(tel(c.numero)) + "</td>"
@@ -89,6 +93,24 @@
         });
       });
     }
+    // Campagne bonus : 6 appels de 2 min, une seule fois par compte, 10 comptes au maximum, jusqu'au 30 décembre 2026
+    corps.querySelectorAll(".bouton-bonus").forEach(function (b) {
+      b.addEventListener("click", async function () {
+        if (b.disabled) return;
+        if (!window.confirm("Accorder 6 appels bonus de 2 minutes à ce compte ? (une seule fois par compte, 10 comptes au maximum)")) return;
+        b.disabled = true; b.textContent = "Envoi…";
+        var resultat;
+        try {
+          var r = await sb.functions.invoke("admin-clients?forceFunctionRegion=ca-central-1", { body: { action: "accorder_bonus", id: b.getAttribute("data-id") } });
+          var d2 = r.data || {};
+          resultat = (r.error || !d2.message) ? ["Le bonus n'a pas pu être accordé. Réessayez dans un instant.", "erreur"] : [d2.message, d2.ok ? "succes" : "erreur"];
+        } catch (e) {
+          resultat = ["Le bonus n'a pas pu être accordé. Réessayez dans un instant.", "erreur"];
+        }
+        await charger().catch(function () {});
+        message(resultat[0], resultat[1]);
+      });
+    });
     // Bouton « Créer le numéro » d'un client en attente (un seul envoi à la fois)
     corps.querySelectorAll(".bouton-numero").forEach(function (b) {
       b.addEventListener("click", async function () {
