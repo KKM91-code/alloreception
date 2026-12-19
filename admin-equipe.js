@@ -86,6 +86,25 @@
           }
         });
         tdAct.appendChild(btnAct);
+        // Envoie le courriel « Nouvelle tâche disponible » pour la tâche active (une seule fois, sauf confirmation).
+        const btnAnn = document.createElement("button");
+        btnAnn.type = "button";
+        btnAnn.className = "bouton bouton-contour-clair bouton-petit";
+        btnAnn.textContent = "Annoncer la tâche active";
+        btnAnn.addEventListener("click", async () => {
+          try {
+            let r = await appeler({ action: "admin_annoncer_tache", collaborateur_id: c.id });
+            if (!r.envoye && r.raison === "déjà annoncée") {
+              if (!window.confirm(`La tâche « ${r.titre} » a déjà été annoncée à ${c.nom}. La réannoncer ?`)) return;
+              r = await appeler({ action: "admin_annoncer_tache", collaborateur_id: c.id, forcer: true });
+            }
+            afficher(r.envoye ? `Courriel envoyé à ${c.nom} : « ${r.titre} ».` : `Rien envoyé (${r.raison || "raison inconnue"}).`, !r.envoye);
+          } catch (err) {
+            afficher(err.message, true);
+          }
+        });
+        tdAct.appendChild(document.createTextNode(" "));
+        tdAct.appendChild(btnAnn);
         tr.appendChild(tdAct);
         tbCollabs.appendChild(tr);
       }
