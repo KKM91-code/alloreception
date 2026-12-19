@@ -12,6 +12,8 @@
   const blocConnexion = document.getElementById("bloc-connexion");
   const blocEspace = document.getElementById("bloc-espace");
   const btnDeconnexion = document.getElementById("btn-deconnexion");
+  const btnDeconnexionTop = document.getElementById("eq-deconnexion-top");
+  const btnActualiser = document.getElementById("eq-actualiser");
   const msgConnexion = document.getElementById("message");
   const msgEspace = document.getElementById("eq-message");
   const msgMdp = document.getElementById("eq-mdp-message");
@@ -40,6 +42,29 @@
   let versionAccord = "";
   let accordCharge = false;
   const CLE_INTRO = "equipe_intro_vue";
+
+  const PAGES = ["mon-espace", "systeme", "pilote", "jumeau", "clients", "prospects", "equipe", "visiteurs", "travaux", "a-realiser", "evolution"];
+  const TB = { travaux: [], taches: [], historique: [] };
+  const MOIS = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+  const COLONNES = [["Réalisé", "realise"], ["En cours", "en-cours"], ["À faire", "a-faire"], ["Non réalisé", "non-realise"]];
+
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+  function jour(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
+    return m ? `${+m[3]} ${MOIS[+m[2] - 1]} ${m[1]}` : (iso || "");
+  }
+  function pastille(texte, classe) {
+    return `<span class="etat-pastille ${classe}">${esc(texte)}</span>`;
+  }
+  function ligneVide(n, texte) {
+    return `<tr><td colspan="${n}" class="vide-admin">${esc(texte)}</td></tr>`;
+  }
+  function setText(id, val) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = String(val);
+  }
 
   function estCourrielPro(mail) {
     return /^[a-z0-9._%+-]+@alloreception\.ca$/i.test(String(mail || "").trim());
@@ -70,8 +95,40 @@
     return d;
   }
 
+  // ----- Navigation par onglets (façon admin.html) -----
+  function ouvrirOnglet(nom) {
+    const cible = PAGES.includes(nom) ? nom : "mon-espace";
+    document.querySelectorAll("#bloc-espace .admin-page").forEach((sec) => {
+      sec.hidden = sec.dataset.page !== cible;
+    });
+    document.querySelectorAll("#eq-nav a").forEach((a) => {
+      a.classList.toggle("actif", a.dataset.vers === cible);
+    });
+  }
+
+  document.getElementById("eq-nav")?.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-vers]");
+    if (!a) return;
+    e.preventDefault();
+    const cible = a.dataset.vers;
+    if (location.hash !== `#${cible}`) history.replaceState(null, "", `#${cible}`);
+    ouvrirOnglet(cible);
+  });
+
+  window.addEventListener("hashchange", () => {
+    const h = location.hash.replace(/^#/, "");
+    if (PAGES.includes(h)) ouvrirOnglet(h);
+  });
+
   function rendreTaches(taches) {
     elTaches.textContent = "";
+    const total = taches.length;
+    const term = taches.filter((t) => t.statut === "termine").length;
+    const cours = taches.filter((t) => t.statut === "en_cours").length;
+    setText("kpi-taches-total", total);
+    setText("kpi-taches-term", term);
+    setText("kpi-taches-cours", cours);
+
     if (!taches.length) {
       const p = document.createElement("p");
       p.style.opacity = "0.8";
@@ -120,6 +177,8 @@
   }
 
   function rendreHistorique(entrees) {
+    const valides = entrees.filter((e) => e.valide).length;
+    setText("kpi-journal", `${entrees.length} / ${valides} ✅`);
     if (!elHistorique) return;
     elHistorique.textContent = "";
     if (!entrees.length) {
@@ -149,6 +208,198 @@
       elHistorique.appendChild(bloc);
     }
   }
+
+  // ----- Rendu des onglets lecture seule (façon admin.html) -----
+  function afficherTravaux() {
+    const sel = document.getElementById("tb-domaine");
+    const domaine = sel ? sel.value : "";
+    const t = TB.travaux;
+    const compte = (s) => t.filter((r) => r.statut === s).length;
+    const total = t.length || 1;
+    const r = compte("Réalisé");
+    setText("tb-avancement", `${Math.round((r / total) * 100)} % des travaux sont réalisés : ${r} réalisés, ${compte("En cours")} en cours, ${compte("À faire")} à faire et ${compte("Non réalisé")} non réalisés.`);
+    const barre = document.getElementById("tb-barre");
+    if (barre) {
+      barre.innerHTML = COLONNES.map((c) => `<span class="barre-${c[1]}" style="width:${(compte(c[0]) / total) * 100}%"></span>`).join("");
+    }
+    COLONNES.forEach((c) => {
+      const rows = t.filter((x) => x.statut === c[0] && (!domaine || x.domaine === domaine));
+      if (c[0] === "Réalisé" || c[0] === "Non réalisé") rows.sort((a, b) => String(b.date).localeCompare(String(a.date)));
+      setText(`tb-n-${c[1]}`, compte(c[0]));
+      const col = document.getElementById(`tb-col-${c[1]}`);
+      if (col) {
+        col.innerHTML = rows.length
+          ? rows.map((x) => `<li class="admin-carte"><strong>${esc(x.travail)}</strong><span>${esc([x.domaine, x.date ? jour(x.date) : "", x.qui].filter(Boolean).join(" · "))}</span>${x.note ? `<em>${esc(x.note)}</em>` : ""}</li>`).join("")
+          : '<li class="admin-carte"><span>Rien dans ce domaine.</span></li>';
+      }
+    });
+  }
+
+  function afficherTachesProjet() {
+    const p = document.getElementById("tb-priorite")?.value || "";
+    const q = document.getElementById("tb-qui")?.value || "";
+    const ordre = { Urgent: 0, Important: 1, "Plus tard": 2 };
+    const classe = { Urgent: "pastille-panne", Important: "pastille-attention", "Plus tard": "pastille-inconnu" };
+    const rows = TB.taches
+      .filter((r) => (!p || r.priorite === p) && (!q || String(r.qui).includes(q)))
+      .sort((a, b) => (a.priorite in ordre ? ordre[a.priorite] : 3) - (b.priorite in ordre ? ordre[b.priorite] : 3));
+    const tbody = document.getElementById("tb-taches");
+    if (tbody) {
+      tbody.innerHTML = rows.length
+        ? rows.map((r) => `<tr><td>${pastille(r.priorite, classe[r.priorite] || "pastille-inconnu")}</td><th scope="row">${esc(r.tache)}</th><td>${esc(r.pourquoi || "—")}</td><td>${esc(r.qui || "—")}</td><td>${esc(/^\d{4}-\d{2}-\d{2}$/.test(r.echeance || "") ? jour(r.echeance) : (r.echeance || "—"))}</td><td>${esc(r.etat || "—")}</td></tr>`).join("")
+        : ligneVide(6, "Aucune tâche pour ce choix.");
+    }
+  }
+
+  function afficherEvolution() {
+    const h = TB.historique;
+    const parJour = {};
+    h.forEach((r) => {
+      if (!r.date) return;
+      parJour[r.date] = parJour[r.date] || { Site: 0, Serveur: 0 };
+      const part = r.partie === "Serveur" ? "Serveur" : "Site";
+      parJour[r.date][part] = (parJour[r.date][part] || 0) + 1;
+    });
+    const jours = Object.keys(parJour).sort();
+    let max = 1;
+    jours.forEach((d) => { max = Math.max(max, parJour[d].Site + parJour[d].Serveur); });
+    const g = 14, larg = 54, L = Math.max(640, jours.length * larg + g * 2), H = 236, b = 36;
+    let svg = `<svg viewBox="0 0 ${L} ${H}" style="width:${L}px;min-width:100%;height:auto;display:block" role="img" aria-label="Changements publiés par jour, site et serveur">`;
+    jours.forEach((d, i) => {
+      const x = g + i * larg + 10, w = larg - 20, s = parJour[d].Site, v = parJour[d].Serveur;
+      const hs = (s / max) * (H - b - 28), hv = (v / max) * (H - b - 28), y0 = H - b;
+      svg += `<rect class="barre-serveur" rx="3" x="${x}" y="${y0 - hv}" width="${w}" height="${hv}"><title>${esc(jour(d))} : ${v} serveur</title></rect>`;
+      svg += `<rect class="barre-site" rx="3" x="${x}" y="${y0 - hv - hs}" width="${w}" height="${hs}"><title>${esc(jour(d))} : ${s} site</title></rect>`;
+      svg += `<text class="graphe-total" x="${x + w / 2}" y="${y0 - hv - hs - 7}">${s + v}</text>`;
+      svg += `<text class="graphe-axe" font-size="11" x="${x + w / 2}" y="${H - 12}">${esc(jour(d).replace(/ \d{4}$/, ""))}</text>`;
+    });
+    const graphe = document.getElementById("tb-graphe");
+    if (graphe) graphe.innerHTML = jours.length ? `<div style="overflow-x:auto;padding-bottom:6px">${svg}</svg></div>` : '<p class="vide-admin">Aucune publication.</p>';
+    const histo = document.getElementById("tb-historique");
+    if (histo) {
+      histo.innerHTML = h.length
+        ? h.map((r) => `<tr><td class="nowrap">${esc(jour(r.date))}</td><td class="nowrap">${esc(r.heure || "")}</td><td>${esc(r.partie || "")}</td><td>${esc(r.changement || "")}</td></tr>`).join("")
+        : ligneVide(4, "Aucune publication.");
+    }
+  }
+
+  async function chargerVisiteurs() {
+    const totalEl = document.getElementById("v-total");
+    const corps = document.getElementById("liste-visiteurs");
+    const info = document.getElementById("v-info");
+    if (!totalEl || !corps || !cfg.goatcounterCode || cfg.goatcounterCode === "A_REMPLACER") return;
+    if (info) info.hidden = true;
+    const base = `https://${encodeURIComponent(cfg.goatcounterCode)}.goatcounter.com/counter/`;
+    const pages = [
+      { chemin: "/", nom: "Accueil (/)" },
+      { chemin: "/index.html", nom: "Accueil (/index.html)" },
+      { chemin: "/solution.html", nom: "Solution" },
+      { chemin: "/forfaits.html", nom: "Forfaits" },
+      { chemin: "/videos.html", nom: "Vidéos" },
+      { chemin: "/faq.html", nom: "FAQ" },
+      { chemin: "/contact.html", nom: "Contact" },
+    ];
+    async function lireCompteur(c) {
+      const r = await fetch(`${base}${encodeURIComponent(c)}.json`);
+      if (!r.ok) throw new Error(String(r.status));
+      const d = await r.json();
+      return d && d.count ? String(d.count) : "0";
+    }
+    try {
+      totalEl.textContent = await lireCompteur("TOTAL");
+      const lignes = await Promise.all(pages.map(async (p) => {
+        try { return { nom: p.nom, count: await lireCompteur(p.chemin) }; }
+        catch (_) { return { nom: p.nom, count: "0" }; }
+      }));
+      corps.innerHTML = lignes.map((l) => `<tr><td>${esc(l.nom)}</td><td><strong>${esc(l.count)}</strong></td></tr>`).join("");
+    } catch (_) {
+      totalEl.textContent = "—";
+      corps.innerHTML = ligneVide(2, "Statistiques GoatCounter indisponibles pour le moment.");
+    }
+  }
+
+  async function chargerVueGlobale() {
+    try {
+      const d = await appelerServeur({ action: "vue_globale" });
+
+      // Système
+      const services = d.systeme?.services || [];
+      const ok = services.filter((s) => s.etat === "ok").length;
+      const att = services.filter((s) => s.etat === "attention").length;
+      const panne = services.filter((s) => s.etat === "panne").length;
+      setText("sys-total", services.length);
+      setText("sys-ok", ok);
+      setText("sys-attention", att);
+      setText("sys-panne", panne);
+      if (d.systeme?.genere_le) {
+        setText("sys-maj", `Vérifié le ${new Date(d.systeme.genere_le).toLocaleString("fr-CA", { dateStyle: "medium", timeStyle: "short" })}`);
+      }
+      const sysListe = document.getElementById("sys-liste");
+      if (sysListe) {
+        const cls = { ok: "pastille-ok", attention: "pastille-attention", panne: "pastille-panne" };
+        const lab = { ok: "OK", attention: "À surveiller", panne: "En panne" };
+        sysListe.innerHTML = services.map((s) => `<li><strong>${esc(s.nom)}</strong> ${pastille(lab[s.etat] || s.etat, cls[s.etat] || "pastille-inconnu")} <span style="opacity:.85">${esc(s.detail || "")}</span></li>`).join("");
+      }
+
+      // Clients & Jumeau commercial (compteurs globaux Loi 25)
+      const cl = d.clients || {};
+      setText("cl-total", cl.total ?? 0);
+      setText("cl-actifs", cl.actifs ?? 0);
+      setText("cl-essais", cl.essais ?? 0);
+      setText("cl-gratuits", cl.gratuits ?? 0);
+      setText("cl-appels", cl.appels_mois ?? 0);
+      setText("jm-actifs", cl.actifs ?? 0);
+      setText("jm-essais", (cl.essais ?? 0) + (cl.gratuits ?? 0));
+      setText("jm-appels", cl.appels_mois ?? 0);
+      const clForfaits = document.getElementById("cl-forfaits");
+      if (clForfaits) {
+        const entries = Object.entries(cl.par_forfait || {});
+        clForfaits.innerHTML = entries.length
+          ? entries.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join("")
+          : ligneVide(2, "Aucun compte enregistré.");
+      }
+
+      // Prospects (compteurs globaux)
+      const pr = d.prospects || {};
+      setText("pr-total", pr.total ?? 0);
+      setText("pr-nouveaux", pr.nouveaux ?? 0);
+      setText("pr-contactes", pr.contactes ?? 0);
+      setText("pr-repondus", pr.repondus ?? 0);
+      setText("pr-agences", pr.agences_total ?? 0);
+      setText("jm-contactes", pr.contactes ?? 0);
+
+      // Structure de l'équipe (lecture seule)
+      const eqTbody = document.getElementById("eq-liste-equipe");
+      if (eqTbody) {
+        const eq = d.equipe || [];
+        eqTbody.innerHTML = eq.length
+          ? eq.map((m) => `<tr><th scope="row">${esc(m.nom)}</th><td>${esc(m.pseudo_github || "—")}</td><td>${esc(m.role)}</td><td>${m.entente_signee ? pastille("Signé", "pastille-ok") : pastille("En attente", "pastille-attention")}</td><td>${m.actif ? pastille("Actif", "pastille-ok") : pastille("Inactif", "pastille-inconnu")}</td></tr>`).join("")
+          : ligneVide(5, "Aucun collaborateur.");
+      }
+
+      // Travaux, À réaliser, Évolution
+      const docs = d.documents || {};
+      TB.travaux = docs.travaux?.rows || [];
+      TB.taches = docs.taches?.rows || [];
+      TB.historique = (docs.historique?.rows || []).slice().sort((a, b) => `${b.date || ""}${b.heure || ""}`.localeCompare(`${a.date || ""}${a.heure || ""}`));
+      const selDom = document.getElementById("tb-domaine");
+      if (selDom) {
+        const choix = selDom.value;
+        const domaines = [...new Set(TB.travaux.map((x) => x.domaine).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+        selDom.innerHTML = '<option value="">Tous</option>' + domaines.map((x) => `<option>${esc(x)}</option>`).join("");
+        selDom.value = domaines.includes(choix) ? choix : "";
+      }
+      afficherTravaux();
+      afficherTachesProjet();
+      afficherEvolution();
+    } catch (_) {
+      /* non bloquant : Mon espace reste toujours accessible */
+    }
+  }
+
+  document.getElementById("tb-domaine")?.addEventListener("change", afficherTravaux);
+  document.getElementById("tb-priorite")?.addEventListener("change", afficherTachesProjet);
+  document.getElementById("tb-qui")?.addEventListener("change", afficherTachesProjet);
 
   function toutCacher() {
     blocConnexion.hidden = true;
@@ -180,8 +431,6 @@
     }
   }
 
-  // Le texte de l'accord vient du serveur (réservé aux collaborateurs connectés) ; on refuse de signer
-  // si sa version ne correspond pas à celle que le serveur attend.
   async function chargerAccord() {
     if (accordCharge) return;
     btnSigner.disabled = true;
@@ -230,6 +479,12 @@
       elMeta.textContent = `${res.profil.courriel} · Rôle : ${res.profil.role_libelle} · ${entente}`;
       rendreTaches(res.taches || []);
       rendreHistorique(res.historique || []);
+
+      const ongletInit = location.hash.replace(/^#/, "");
+      ouvrirOnglet(PAGES.includes(ongletInit) ? ongletInit : "mon-espace");
+
+      chargerVueGlobale();
+      chargerVisiteurs();
     } catch (err) {
       await sb.auth.signOut();
       montrerConnexion();
@@ -364,11 +619,9 @@
       return;
     }
     await sb.auth.resetPasswordForEmail(mail, { redirectTo: location.origin + location.pathname });
-    // Même réponse que l'adresse existe ou non, pour ne pas révéler qui a un compte.
     afficherMsg(msgConnexion, "Si cette adresse a un compte, un lien vient d'être envoyé. / If this address has an account, a link has just been sent.", false);
   });
 
-  // Arrivée par le lien du courriel : on demande un nouveau mot de passe.
   sb.auth.onAuthStateChange((evt) => {
     if (evt === "PASSWORD_RECOVERY") {
       modeRecuperation = true;
@@ -376,12 +629,16 @@
     }
   });
 
-  btnDeconnexion?.addEventListener("click", async () => {
+  async function deconnecter() {
     modeRecuperation = false;
     await sb.auth.signOut();
     afficherMsg(msgConnexion, "Vous êtes déconnecté.", false);
     await chargerEspace();
-  });
+  }
+
+  btnDeconnexion?.addEventListener("click", deconnecter);
+  btnDeconnexionTop?.addEventListener("click", deconnecter);
+  btnActualiser?.addEventListener("click", () => chargerEspace());
 
   chargerEspace();
 })();

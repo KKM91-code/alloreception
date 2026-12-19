@@ -5,14 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex, nofollow">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co https://*.goatcounter.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Espace Équipe — Alloreception.ca</title>
   <meta name="description" content="Portail réservé aux collaborateurs autorisés d'Allo Réception (identifiant professionnel @alloreception.ca obligatoire).">
   <link rel="icon" href="favicon.ico" sizes="any">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="theme-color" content="#070B1A">
-  <link rel="stylesheet" href="style.css?v=64">
+  <link rel="stylesheet" href="style.css?v=67">
 </head>
 <body data-page="equipe">
 
@@ -28,9 +28,9 @@
 
   <main>
     <section class="section section-compte">
-      <div class="conteneur conteneur-compte">
+      <div class="conteneur">
 
-        <div id="bloc-connexion" class="carte-compte">
+        <div id="bloc-connexion" class="carte-compte" style="margin:0 auto">
           <p class="surtitre">Accès collaborateur</p>
           <h1>Espace Équipe</h1>
           <p style="font-size:.92rem;opacity:.85;margin-bottom:16px">
@@ -72,7 +72,7 @@
           </div>
         </div>
 
-        <div id="bloc-parcours" class="carte-compte" style="max-width:760px;text-align:left" hidden>
+        <div id="bloc-parcours" class="carte-compte" style="max-width:760px;text-align:left;margin:0 auto" hidden>
           <p id="par-etape" class="surtitre"></p>
           <h1 id="par-titre"></h1>
           <p id="par-message" class="message" hidden></p>
@@ -111,58 +111,270 @@
           </div>
         </div>
 
-        <div id="bloc-espace" class="carte-compte" style="max-width:760px;text-align:left" hidden>
-          <p class="surtitre">Espace collaborateur sécurisé</p>
-          <h1 id="eq-nom">Bienvenue</h1>
-          <p id="eq-meta" style="font-size:.92rem;opacity:.85;margin-bottom:18px"></p>
+        <div id="bloc-espace" hidden>
+          <div class="entete-espace">
+            <div>
+              <p class="surtitre">Espace collaborateur sécurisé</p>
+              <h1 id="eq-nom">Tableau de bord</h1>
+              <p id="eq-meta" style="font-size:.9rem;opacity:.85;margin:4px 0 0"></p>
+            </div>
+            <div class="actions-espace">
+              <button type="button" id="eq-actualiser" class="bouton bouton-contour-clair bouton-petit">Actualiser</button>
+              <button type="button" id="eq-deconnexion-top" class="bouton bouton-contour-clair bouton-petit">Se déconnecter</button>
+            </div>
+          </div>
+
           <p id="eq-message" class="message" hidden></p>
 
-          <div id="eq-intro" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.4);background:rgba(250,204,21,.08);margin-bottom:20px" hidden>
+          <div id="eq-intro" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.4);background:rgba(250,204,21,.08);margin-bottom:18px" hidden>
             <p class="surtitre" style="margin:0 0 6px">Étape 3 sur 3 · Step 3 of 3</p>
-            <p lang="fr" style="margin:0 0 6px">Votre accès est prêt. Voici votre tableau de bord : vos tâches, votre journal quotidien et les règles de contribution. <strong>Étape suivante :</strong> lisez les règles ci-dessous, puis notez chaque jour ce que vous avez avancé.</p>
-            <p lang="en" style="margin:0 0 10px;opacity:.85">Your access is ready. This is your dashboard: your tasks, your daily log and the contribution rules. <strong>Next step:</strong> read the rules below, then note what you worked on each day.</p>
+            <p lang="fr" style="margin:0 0 6px">Votre accès est prêt. Naviguez dans les onglets ci-dessous pour suivre le projet, vos tâches, votre journal quotidien et l'évolution d'Allo Réception.</p>
+            <p lang="en" style="margin:0 0 10px;opacity:.85">Your access is ready. Use the tabs below to follow the project, your tasks, your daily log and Allo Réception's progress.</p>
             <button type="button" id="btn-intro-ok" class="bouton bouton-petit bouton-jaune">J'ai compris / Got it</button>
           </div>
 
-          <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
-            <p style="margin:0 0 6px;font-weight:700">Règles de contribution GitHub</p>
-            <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.5">
-              <li>Travaillez uniquement sur votre branche personnelle puis ouvrez une Pull Request vers <code>main</code>.</li>
-              <li>Ne jamais inscrire de clé, mot de passe ou donnée personnelle dans le code ou les commits.</li>
-              <li>Aucune publication directe sans validation par un autre membre de l'équipe. Tout ce qui touche au paiement (Stripe) doit être validé par le fondateur.</li>
-            </ul>
-          </div>
+          <nav class="admin-nav" id="eq-nav" aria-label="Pages du tableau de bord collaborateur">
+            <a href="#mon-espace" data-vers="mon-espace" class="actif">Mon espace</a>
+            <a href="#systeme" data-vers="systeme">Système</a>
+            <a href="#pilote" data-vers="pilote">Agent Pilote</a>
+            <a href="#jumeau" data-vers="jumeau">Jumeau commercial</a>
+            <a href="#clients" data-vers="clients">Clients</a>
+            <a href="#prospects" data-vers="prospects">Prospects</a>
+            <a href="#equipe" data-vers="equipe">Équipe</a>
+            <a href="#visiteurs" data-vers="visiteurs">Visiteurs</a>
+            <a href="#travaux" data-vers="travaux">Travaux</a>
+            <a href="#a-realiser" data-vers="a-realiser">À réaliser</a>
+            <a href="#evolution" data-vers="evolution">Évolution</a>
+          </nav>
 
-          <h2 style="margin:0 0 12px;font-size:1.2rem">Vos tâches assignées</h2>
-          <div id="eq-taches" style="display:grid;gap:12px;margin-bottom:24px"></div>
+          <!-- 1. MON ESPACE -->
+          <section class="admin-bloc admin-page" data-page="mon-espace" aria-labelledby="titre-mon-espace">
+            <h2 class="admin-titre" id="titre-mon-espace">Mon espace &amp; suivi quotidien</h2>
+            <div class="grille-stats grille-admin" style="margin-bottom:20px">
+              <div class="stat"><p class="mono">Mes tâches</p><p class="stat-val" id="kpi-taches-total">0</p></div>
+              <div class="stat"><p class="mono">Terminées</p><p class="stat-val" id="kpi-taches-term" style="color:var(--vert)">0</p></div>
+              <div class="stat"><p class="mono">En cours</p><p class="stat-val" id="kpi-taches-cours" style="color:var(--jaune)">0</p></div>
+              <div class="stat"><p class="mono">Journal / Validées</p><p class="stat-val" id="kpi-journal">0</p></div>
+            </div>
 
-          <h2 style="margin:0 0 10px;font-size:1.2rem">Avancée du jour &amp; Ma vision</h2>
-          <form id="form-eq-journal" class="formulaire" style="padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);margin-bottom:16px">
-            <label>Type de note
-              <select name="type">
-                <option value="journal">Avancée du jour (tâche / code / action)</option>
-                <option value="vision">Idée / Ma vision pour Allo Réception</option>
-              </select>
-            </label>
-            <label>Ce que j'ai avancé ou ce que je propose
-              <textarea name="contenu" rows="3" placeholder="Ex. Page garage testée sur mobile, ou idée d'amélioration…" required></textarea>
-            </label>
-            <button type="submit" class="bouton bouton-jaune bouton-petit">Enregistrer dans mon journal</button>
-          </form>
+            <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
+              <p style="margin:0 0 6px;font-weight:700">Règles de contribution GitHub</p>
+              <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.5">
+                <li>Travaillez uniquement sur votre branche personnelle puis ouvrez une Pull Request vers <code>main</code>.</li>
+                <li>Ne jamais inscrire de clé, mot de passe ou donnée personnelle dans le code ou les commits.</li>
+                <li>Aucune publication directe sans validation par un autre membre de l'équipe. Tout ce qui touche au paiement (Stripe) doit être validé par le fondateur.</li>
+              </ul>
+            </div>
 
-          <h3 style="margin:0 0 10px;font-size:1.05rem">Mon historique journalier</h3>
-          <div id="eq-historique" style="display:grid;gap:10px;margin-bottom:24px"></div>
+            <h3 style="margin:0 0 12px;font-size:1.15rem">Vos tâches assignées</h3>
+            <div id="eq-taches" style="display:grid;gap:12px;margin-bottom:24px"></div>
 
-          <details style="border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
-            <summary style="cursor:pointer;font-weight:600">Changer mon mot de passe</summary>
-            <form id="form-changer-mdp" class="formulaire" style="margin-top:12px">
-              <label>Nouveau mot de passe (10 caractères minimum)
-                <input type="password" name="nouveau" minlength="10" autocomplete="new-password" required>
+            <h3 style="margin:0 0 10px;font-size:1.15rem">Avancée du jour &amp; Ma vision</h3>
+            <form id="form-eq-journal" class="formulaire" style="padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.03);margin-bottom:18px">
+              <label>Type de note
+                <select name="type">
+                  <option value="journal">Avancée du jour (tâche / code / action)</option>
+                  <option value="vision">Idée / Ma vision pour Allo Réception</option>
+                </select>
               </label>
-              <button type="submit" class="bouton bouton-bleu bouton-petit">Mettre à jour le mot de passe</button>
+              <label>Ce que j'ai avancé ou ce que je propose
+                <textarea name="contenu" rows="3" placeholder="Ex. Page garage testée sur mobile, ou idée d'amélioration…" required></textarea>
+              </label>
+              <button type="submit" class="bouton bouton-jaune bouton-petit">Enregistrer dans mon journal</button>
             </form>
-            <p id="eq-mdp-message" class="message" hidden style="margin-top:10px"></p>
-          </details>
+
+            <h3 style="margin:0 0 10px;font-size:1.05rem">Mon historique journalier</h3>
+            <div id="eq-historique" style="display:grid;gap:10px;margin-bottom:24px"></div>
+
+            <details style="border-top:1px solid rgba(255,255,255,.12);padding-top:14px">
+              <summary style="cursor:pointer;font-weight:600">Changer mon mot de passe</summary>
+              <form id="form-changer-mdp" class="formulaire" style="margin-top:12px;max-width:440px">
+                <label>Nouveau mot de passe (10 caractères minimum)
+                  <input type="password" name="nouveau" minlength="10" autocomplete="new-password" required>
+                </label>
+                <button type="submit" class="bouton bouton-bleu bouton-petit">Mettre à jour le mot de passe</button>
+              </form>
+              <p id="eq-mdp-message" class="message" hidden style="margin-top:10px"></p>
+            </details>
+          </section>
+
+          <!-- 2. SYSTÈME -->
+          <section class="etat-systeme admin-page" data-page="systeme" aria-labelledby="titre-sys" hidden>
+            <div class="etat-entete">
+              <h2 id="titre-sys">État du système <span class="etat-direct">lecture seule</span></h2>
+              <p class="note-compte" id="sys-maj">Vérification en cours…</p>
+            </div>
+            <div class="grille-stats grille-admin">
+              <div class="stat"><p class="mono">Services vérifiés</p><p class="stat-val" id="sys-total">—</p></div>
+              <div class="stat"><p class="mono">Opérationnels (OK)</p><p class="stat-val" id="sys-ok" style="color:var(--vert)">—</p></div>
+              <div class="stat"><p class="mono">À surveiller</p><p class="stat-val" id="sys-attention" style="color:var(--jaune)">—</p></div>
+              <div class="stat"><p class="mono">En panne</p><p class="stat-val" id="sys-panne" style="color:#FCA5A5">—</p></div>
+            </div>
+            <ul class="etat-liste" id="sys-liste" style="margin-top:14px"></ul>
+          </section>
+
+          <!-- 3. AGENT PILOTE (LECTURE SEULE) -->
+          <section class="admin-bloc admin-page" data-page="pilote" aria-labelledby="titre-pilote" hidden>
+            <h2 class="admin-titre" id="titre-pilote">Allo Pilote <span class="etat-direct">Présentation · lecture seule</span></h2>
+            <p class="admin-intro">Vue d'architecture d'Allo Pilote, l'agent interne dédié d'Allo Réception. Le chat en direct et les actions autonomes restent réservés au fondateur.</p>
+            <div style="padding:14px 16px;border:1px solid rgba(250,204,21,.28);border-radius:14px;background:rgba(10,17,38,.7);overflow-x:auto">
+              <svg viewBox="0 0 920 330" style="width:100%;min-width:680px;height:auto;display:block" role="img" aria-label="Schéma conceptuel d'Allo Pilote">
+                <defs>
+                  <marker id="arr-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#FACC15"/></marker>
+                  <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#60A5FA"/></marker>
+                </defs>
+                <rect x="14" y="120" width="180" height="84" rx="14" fill="#15224A" stroke="#FACC15" stroke-width="2"/>
+                <text x="104" y="152" text-anchor="middle" fill="#FACC15" font-size="13" font-weight="700">1. FONDATEUR</text>
+                <text x="104" y="173" text-anchor="middle" fill="#E2E8F0" font-size="11.5">admin.html · Antigravity</text>
+                <text x="104" y="191" text-anchor="middle" fill="#94A3B8" font-size="10.5">Accès JWT Admin sécurisé</text>
+                <line x1="194" y1="162" x2="252" y2="162" stroke="#FACC15" stroke-width="2" marker-end="url(#arr-gold)"/>
+                <rect x="256" y="102" width="208" height="120" rx="16" fill="#1B2B5E" stroke="#FACC15" stroke-width="2.5"/>
+                <text x="360" y="132" text-anchor="middle" fill="#FACC15" font-size="14" font-weight="800">ALLO PILOTE</text>
+                <text x="360" y="152" text-anchor="middle" fill="#FFFFFF" font-size="11.5">Edge Function (Montréal · Loi 25)</text>
+                <text x="360" y="173" text-anchor="middle" fill="#7EE2A8" font-size="11">Gemini + Secours automatique</text>
+                <text x="360" y="192" text-anchor="middle" fill="#93C5FD" font-size="11">+ Recherche Web Google live</text>
+                <text x="360" y="210" text-anchor="middle" fill="#CBD5E1" font-size="10">Méthode B2B · Zéro « IA » public</text>
+                <line x1="464" y1="130" x2="538" y2="66" stroke="#60A5FA" stroke-width="2" marker-end="url(#arr-blue)"/>
+                <line x1="464" y1="162" x2="538" y2="162" stroke="#60A5FA" stroke-width="2" marker-end="url(#arr-blue)"/>
+                <line x1="464" y1="194" x2="538" y2="258" stroke="#FACC15" stroke-width="2" marker-end="url(#arr-gold)"/>
+                <rect x="542" y="20" width="360" height="86" rx="14" fill="#101B3D" stroke="#60A5FA" stroke-width="1.5"/>
+                <text x="562" y="46" fill="#93C5FD" font-size="12.5" font-weight="700">2. VISION TEMPS RÉEL (CANADA)</text>
+                <text x="562" y="68" fill="#E2E8F0" font-size="11.5">• Clients, Appels, Allo Agenda, Carnet CRM</text>
+                <text x="562" y="88" fill="#E2E8F0" font-size="11.5">• Portail Agence &amp; Prospection B2B (Resend)</text>
+                <rect x="542" y="120" width="360" height="86" rx="14" fill="#101B3D" stroke="#34D399" stroke-width="1.5"/>
+                <text x="562" y="146" fill="#7EE2A8" font-size="12.5" font-weight="700">3. MÉMOIRE CONTINUE</text>
+                <text x="562" y="168" fill="#E2E8F0" font-size="11.5">• Lit les dernières leçons avant d'agir</text>
+                <text x="562" y="188" fill="#E2E8F0" font-size="11.5">• Consigne chaque décision pour s'améliorer</text>
+                <rect x="542" y="220" width="360" height="92" rx="14" fill="#101B3D" stroke="#FACC15" stroke-width="1.5"/>
+                <text x="562" y="246" fill="#FACC15" font-size="12.5" font-weight="700">4. GARDE-FOUS STRICTS</text>
+                <text x="562" y="268" fill="#E2E8F0" font-size="11.5">• Auto-pause si rebonds &gt; 15 % · Quotas LCAP</text>
+                <text x="562" y="287" fill="#E2E8F0" font-size="11.5">• 0 dépense · 0 suppression · 0 signature légale</text>
+              </svg>
+            </div>
+          </section>
+
+          <!-- 4. JUMEAU COMMERCIAL (LECTURE SEULE) -->
+          <section class="admin-bloc admin-page" data-page="jumeau" aria-labelledby="titre-jumeau" hidden>
+            <h2 class="admin-titre" id="titre-jumeau">Jumeau commercial <span class="etat-direct">chiffres agrégés · lecture seule</span></h2>
+            <p class="admin-intro">Indicateurs globaux en direct et objectifs de croissance d'Allo Réception (sans données personnelles clients).</p>
+            <div class="grille-stats grille-admin">
+              <div class="stat"><p class="mono">Clients actifs</p><p class="stat-val" id="jm-actifs">—</p></div>
+              <div class="stat"><p class="mono">En essai / Gratuit</p><p class="stat-val" id="jm-essais">—</p></div>
+              <div class="stat"><p class="mono">Appels ce mois-ci</p><p class="stat-val" id="jm-appels">—</p></div>
+              <div class="stat"><p class="mono">Prospects contactés</p><p class="stat-val" id="jm-contactes">—</p></div>
+            </div>
+          </section>
+
+          <!-- 5. CLIENTS (COMPTEURS GLOBAUX LOI 25) -->
+          <section class="admin-bloc admin-page" data-page="clients" aria-labelledby="titre-clients" hidden>
+            <h2 class="admin-titre" id="titre-clients">Clients <span class="etat-direct">compteurs globaux · Loi 25</span></h2>
+            <p class="admin-intro">Vue globale des abonnements. Conformément à la Loi 25, les noms, courriels, numéros et informations Stripe restent confidentiels (fondateur uniquement).</p>
+            <div class="grille-stats grille-admin">
+              <div class="stat"><p class="mono">Total comptes</p><p class="stat-val" id="cl-total">—</p></div>
+              <div class="stat"><p class="mono">Actifs</p><p class="stat-val" id="cl-actifs" style="color:var(--vert)">—</p></div>
+              <div class="stat"><p class="mono">En essai</p><p class="stat-val" id="cl-essais" style="color:var(--jaune)">—</p></div>
+              <div class="stat"><p class="mono">Forfait Gratuit</p><p class="stat-val" id="cl-gratuits">—</p></div>
+              <div class="stat"><p class="mono">Appels ce mois-ci</p><p class="stat-val" id="cl-appels">—</p></div>
+            </div>
+            <div class="tableau-conteneur tableau-admin" style="margin-top:16px">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Forfait</th><th scope="col">Nombre de comptes</th></tr></thead>
+                <tbody id="cl-forfaits"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 6. PROSPECTS (COMPTEURS GLOBAUX LECTURE SEULE) -->
+          <section class="admin-bloc admin-page" data-page="prospects" aria-labelledby="titre-prospects" hidden>
+            <h2 class="admin-titre" id="titre-prospects">Prospects B2B <span class="etat-direct">compteurs globaux · lecture seule</span></h2>
+            <p class="admin-intro">Suivi global de la prospection B2B (sans courriels privés et sans déclenchement d'envoi).</p>
+            <div class="grille-stats grille-admin">
+              <div class="stat"><p class="mono">Total prospects</p><p class="stat-val" id="pr-total">—</p></div>
+              <div class="stat"><p class="mono">Nouveaux</p><p class="stat-val" id="pr-nouveaux">—</p></div>
+              <div class="stat"><p class="mono">Contactés</p><p class="stat-val" id="pr-contactes" style="color:var(--jaune)">—</p></div>
+              <div class="stat"><p class="mono">Répondus</p><p class="stat-val" id="pr-repondus" style="color:var(--vert)">—</p></div>
+              <div class="stat"><p class="mono">Agences suivies</p><p class="stat-val" id="pr-agences">—</p></div>
+            </div>
+          </section>
+
+          <!-- 7. ÉQUIPE (STRUCTURE LECTURE SEULE) -->
+          <section class="admin-bloc admin-page" data-page="equipe" aria-labelledby="titre-equipe" hidden>
+            <h2 class="admin-titre" id="titre-equipe">Structure de l'équipe <span class="etat-direct">lecture seule</span></h2>
+            <p class="admin-intro">Liste consultative des membres de l'équipe. La création d'accès et l'assignation de tâches restent réservées au fondateur.</p>
+            <div class="tableau-conteneur tableau-admin">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Nom</th><th scope="col">GitHub</th><th scope="col">Rôle</th><th scope="col">Accord</th><th scope="col">Statut</th></tr></thead>
+                <tbody id="eq-liste-equipe"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 8. VISITEURS -->
+          <section class="admin-bloc admin-page" data-page="visiteurs" aria-labelledby="titre-visiteurs" hidden>
+            <h2 class="admin-titre" id="titre-visiteurs">Visiteurs du site</h2>
+            <div class="grille-stats grille-admin">
+              <div class="stat"><p class="mono">Visites totales</p><p class="stat-val" id="v-total">—</p></div>
+            </div>
+            <p class="message message-info" id="v-info" hidden></p>
+            <div class="tableau-conteneur tableau-admin" style="margin-top:14px">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Page</th><th scope="col">Visites</th></tr></thead>
+                <tbody id="liste-visiteurs"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 9. TRAVAUX -->
+          <section class="admin-bloc admin-page" data-page="travaux" aria-labelledby="titre-travaux" hidden>
+            <h2 class="admin-titre" id="titre-travaux">Historique des travaux</h2>
+            <p class="admin-intro" id="tb-avancement">Chargement…</p>
+            <div class="admin-barre" id="tb-barre" role="img" aria-label="Part des travaux réalisés, en cours, à faire et non réalisés"></div>
+            <label class="admin-filtre" for="tb-domaine">Domaine
+              <select id="tb-domaine"><option value="">Tous</option></select>
+            </label>
+            <div class="admin-colonnes">
+              <div class="admin-colonne"><h3><span class="etat-pastille pastille-ok">Réalisés</span> <span class="admin-compte" id="tb-n-realise"></span></h3><ol class="admin-cartes" id="tb-col-realise"></ol></div>
+              <div class="admin-colonne"><h3><span class="etat-pastille pastille-attention">En cours de réalisation</span> <span class="admin-compte" id="tb-n-en-cours"></span></h3><ol class="admin-cartes" id="tb-col-en-cours"></ol></div>
+              <div class="admin-colonne"><h3><span class="etat-pastille pastille-inconnu">À faire</span> <span class="admin-compte" id="tb-n-a-faire"></span></h3><ol class="admin-cartes" id="tb-col-a-faire"></ol></div>
+              <div class="admin-colonne"><h3><span class="etat-pastille pastille-panne">Non réalisés</span> <span class="admin-compte" id="tb-n-non-realise"></span></h3><ol class="admin-cartes" id="tb-col-non-realise"></ol></div>
+            </div>
+          </section>
+
+          <!-- 10. À RÉALISER -->
+          <section class="admin-bloc admin-page" data-page="a-realiser" aria-labelledby="titre-taches" hidden>
+            <h2 class="admin-titre" id="titre-taches">Mises à jour à réaliser</h2>
+            <div class="admin-filtres">
+              <label class="admin-filtre" for="tb-priorite">Priorité
+                <select id="tb-priorite"><option value="">Toutes</option><option>Urgent</option><option>Important</option><option>Plus tard</option></select>
+              </label>
+              <label class="admin-filtre" for="tb-qui">Qui
+                <select id="tb-qui"><option value="">Tout le monde</option><option>Vous</option><option>Claude</option></select>
+              </label>
+            </div>
+            <div class="tableau-conteneur tableau-admin">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Priorité</th><th scope="col">Tâche</th><th scope="col">Pourquoi</th><th scope="col">Qui</th><th scope="col">Échéance</th><th scope="col">État</th></tr></thead>
+                <tbody id="tb-taches"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 11. ÉVOLUTION -->
+          <section class="admin-bloc admin-page" data-page="evolution" aria-labelledby="titre-evolution" hidden>
+            <h2 class="admin-titre" id="titre-evolution">Évolution : changements publiés par jour</h2>
+            <div class="admin-legende"><span><i class="leg-site"></i>Site</span><span><i class="leg-serveur"></i>Serveur</span></div>
+            <div class="admin-graphe" id="tb-graphe"></div>
+            <details class="admin-details" open>
+              <summary>Voir chaque changement publié</summary>
+              <div class="tableau-conteneur tableau-admin">
+                <table class="comparatif tableau-texte">
+                  <thead><tr><th scope="col">Date</th><th scope="col">Heure</th><th scope="col">Partie</th><th scope="col">Changement</th></tr></thead>
+                  <tbody id="tb-historique"></tbody>
+                </table>
+              </div>
+            </details>
+          </section>
+
         </div>
 
       </div>
@@ -171,6 +383,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=6"></script>
+  <script src="equipe.js?v=7"></script>
 </body>
 </html>
