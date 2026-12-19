@@ -14,6 +14,7 @@
   const btnDeconnexion = document.getElementById("btn-deconnexion");
   const msgConnexion = document.getElementById("message");
   const msgEspace = document.getElementById("eq-message");
+  const msgMdp = document.getElementById("eq-mdp-message");
   const formConnexion = document.getElementById("form-equipe-connexion");
   const formMdp = document.getElementById("form-changer-mdp");
   const formJournal = document.getElementById("form-eq-journal");
@@ -272,14 +273,26 @@
 
   formMdp?.addEventListener("submit", async (e) => {
     e.preventDefault();
+    const zone = msgMdp || msgEspace;
+    const btn = formMdp.querySelector("button[type=submit]");
+    afficherMsg(zone, "", false);
     const nouveau = String(formMdp.nouveau.value || "");
+    if (nouveau.length < 10) {
+      afficherMsg(zone, "Le mot de passe doit contenir au moins 10 caractères.", true);
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = "Mise à jour…"; }
     const { error } = await sb.auth.updateUser({ password: nouveau });
+    if (btn) { btn.disabled = false; btn.textContent = "Mettre à jour le mot de passe"; }
     if (error) {
-      afficherMsg(msgEspace, error.message, true);
+      const texteErr = /different from the old password/i.test(error.message || "")
+        ? "Ce mot de passe est déjà le vôtre. Choisissez-en un nouveau."
+        : error.message;
+      afficherMsg(zone, texteErr, true);
       return;
     }
     formMdp.reset();
-    afficherMsg(msgEspace, "Votre mot de passe a bien été mis à jour.", false);
+    afficherMsg(zone, "✅ Votre mot de passe a bien été mis à jour.", false);
   });
 
   // Étape 1 : choisir son propre mot de passe.

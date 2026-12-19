@@ -53,6 +53,23 @@
             Inscrivez votre identifiant ci-dessus, puis cliquez : un lien pour choisir un nouveau mot de passe sera envoyé à cette adresse.<br>
             Enter your username above, then click: a link to choose a new password will be sent to that address.
           </p>
+          <div style="margin-top:20px;padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);text-align:left;font-size:.88rem;line-height:1.5">
+            <p style="margin:0 0 8px;font-weight:700;color:#93C5FD">Première connexion — Guide en 3 étapes</p>
+            <ol lang="fr" style="margin:0 0 10px;padding-left:18px">
+              <li><strong>Connexion :</strong> entrez votre adresse <code>@alloreception.ca</code> et le mot de passe temporaire reçu dans votre courriel de bienvenue (ou cliquez sur « Mot de passe oublié ? » pour recevoir un lien).</li>
+              <li><strong>Étape 1 — Mot de passe :</strong> choisissez votre propre mot de passe (10 caractères minimum).</li>
+              <li><strong>Étape 2 — Accord de confidentialité :</strong> il s'affiche <strong>directement ici après la connexion</strong>. Lisez-le, inscrivez votre nom complet et votre adresse postale, cochez la case, puis cliquez sur « Signer ». Une confirmation vous est envoyée par courriel.</li>
+              <li><strong>Étape 3 — Tableau de bord :</strong> votre espace s'ouvre immédiatement après la signature.</li>
+            </ol>
+            <p lang="fr" style="margin:0 0 12px;font-size:.82rem;opacity:.85">Astuce : si un ancien message « Accès refusé » s'affiche, rechargez complètement la page (<code>Ctrl + F5</code> ou <code>Cmd + Shift + R</code>).</p>
+            <p style="margin:0 0 6px;font-weight:700;color:#93C5FD">First login — 3-step guide</p>
+            <ol lang="en" style="margin:0;padding-left:18px;opacity:.9">
+              <li><strong>Sign in:</strong> enter your <code>@alloreception.ca</code> email and the temporary password from your welcome email (or use "Forgot password?").</li>
+              <li><strong>Step 1 — Password:</strong> choose your own password (at least 10 characters).</li>
+              <li><strong>Step 2 — Confidentiality agreement:</strong> it appears <strong>right here after login</strong>. Read it, enter your full name and mailing address, tick the box, and click "Sign". A confirmation is sent by email.</li>
+              <li><strong>Step 3 — Dashboard:</strong> your workspace opens right after signing.</li>
+            </ol>
+          </div>
         </div>
 
         <div id="bloc-parcours" class="carte-compte" style="max-width:760px;text-align:left" hidden>
@@ -85,8 +102,8 @@
               <label>Adresse postale complète / Full mailing address
                 <textarea name="adresse" rows="2" minlength="5" maxlength="400" autocomplete="street-address" required></textarea>
               </label>
-              <label style="display:flex;gap:10px;align-items:flex-start">
-                <input type="checkbox" name="accepte" required style="margin-top:4px">
+              <label for="accepte-accord" style="display:flex;gap:14px;align-items:center;cursor:pointer;padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.45);background:rgba(250,204,21,.07);font-size:1.02rem;line-height:1.4">
+                <input type="checkbox" id="accepte-accord" name="accepte" required style="width:28px;height:28px;min-width:28px;flex:none;margin:0;cursor:pointer;accent-color:#facc15">
                 <span>J'ai lu l'accord en entier et je l'accepte. / I have read the whole agreement and I accept it.</span>
               </label>
               <button type="submit" id="btn-signer" class="bouton bouton-jaune" disabled>Signer / Sign</button>
@@ -112,7 +129,7 @@
             <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.5">
               <li>Travaillez uniquement sur votre branche personnelle puis ouvrez une Pull Request vers <code>main</code>.</li>
               <li>Ne jamais inscrire de clé, mot de passe ou donnée personnelle dans le code ou les commits.</li>
-              <li>Aucune publication directe sans validation du propriétaire.</li>
+              <li>Aucune publication directe sans validation par un autre membre de l'équipe. Tout ce qui touche au paiement (Stripe) doit être validé par le fondateur.</li>
             </ul>
           </div>
 
@@ -144,6 +161,7 @@
               </label>
               <button type="submit" class="bouton bouton-bleu bouton-petit">Mettre à jour le mot de passe</button>
             </form>
+            <p id="eq-mdp-message" class="message" hidden style="margin-top:10px"></p>
           </details>
         </div>
 
@@ -153,6 +171,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=5"></script>
+  <script src="equipe.js?v=6"></script>
 </body>
 </html>
