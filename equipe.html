@@ -46,6 +46,52 @@
             </label>
             <button type="submit" class="bouton bouton-jaune">Se connecter</button>
           </form>
+          <p style="margin-top:14px;font-size:.9rem">
+            <button type="button" id="btn-oubli" class="lien">Mot de passe oublié ? / Forgot password?</button>
+          </p>
+          <p style="font-size:.85rem;opacity:.8;margin-top:6px">
+            Inscrivez votre identifiant ci-dessus, puis cliquez : un lien pour choisir un nouveau mot de passe sera envoyé à cette adresse.<br>
+            Enter your username above, then click: a link to choose a new password will be sent to that address.
+          </p>
+        </div>
+
+        <div id="bloc-parcours" class="carte-compte" style="max-width:760px;text-align:left" hidden>
+          <p id="par-etape" class="surtitre"></p>
+          <h1 id="par-titre"></h1>
+          <p id="par-message" class="message" hidden></p>
+
+          <div id="par-panneau-mdp" hidden>
+            <p lang="fr">Pour protéger votre compte, choisissez maintenant votre propre mot de passe (10 caractères minimum). Il remplace le mot de passe temporaire du guide de bienvenue. <strong>Étape suivante :</strong> lire et signer l'accord de confidentialité.</p>
+            <p lang="en" style="opacity:.85">To protect your account, choose your own password now (at least 10 characters). It replaces the temporary password from the welcome guide. <strong>Next step:</strong> read and sign the confidentiality agreement.</p>
+            <form id="form-parcours-mdp" class="formulaire">
+              <label>Nouveau mot de passe / New password
+                <input type="password" name="nouveau" minlength="10" autocomplete="new-password" required>
+              </label>
+              <label>Confirmer le mot de passe / Confirm password
+                <input type="password" name="confirmation" minlength="10" autocomplete="new-password" required>
+              </label>
+              <button type="submit" class="bouton bouton-jaune">Enregistrer mon mot de passe / Save my password</button>
+            </form>
+          </div>
+
+          <div id="par-panneau-accord" hidden>
+            <p lang="fr">Lisez l'accord ci-dessous en entier, inscrivez votre nom complet et votre adresse postale, cochez la case, puis cliquez sur « Signer ». <strong>Étape suivante :</strong> votre tableau de bord s'ouvre.</p>
+            <p lang="en" style="opacity:.85">Read the agreement below in full, enter your full name and mailing address, tick the box, then click "Sign". <strong>Next step:</strong> your dashboard opens. (The agreement is written in French; ask us if you need help understanding it.)</p>
+            <pre id="par-accord-texte" tabindex="0" aria-label="Texte de l'accord de confidentialité" style="white-space:pre-wrap;max-height:340px;overflow:auto;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);font:inherit;font-size:.9rem;line-height:1.5">Chargement de l'accord… / Loading the agreement…</pre>
+            <form id="form-parcours-accord" class="formulaire" style="margin-top:14px">
+              <label>Nom complet / Full name
+                <input type="text" name="nom" minlength="2" maxlength="160" autocomplete="name" required>
+              </label>
+              <label>Adresse postale complète / Full mailing address
+                <textarea name="adresse" rows="2" minlength="5" maxlength="400" autocomplete="street-address" required></textarea>
+              </label>
+              <label style="display:flex;gap:10px;align-items:flex-start">
+                <input type="checkbox" name="accepte" required style="margin-top:4px">
+                <span>J'ai lu l'accord en entier et je l'accepte. / I have read the whole agreement and I accept it.</span>
+              </label>
+              <button type="submit" id="btn-signer" class="bouton bouton-jaune" disabled>Signer / Sign</button>
+            </form>
+          </div>
         </div>
 
         <div id="bloc-espace" class="carte-compte" style="max-width:760px;text-align:left" hidden>
@@ -53,6 +99,13 @@
           <h1 id="eq-nom">Bienvenue</h1>
           <p id="eq-meta" style="font-size:.92rem;opacity:.85;margin-bottom:18px"></p>
           <p id="eq-message" class="message" hidden></p>
+
+          <div id="eq-intro" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.4);background:rgba(250,204,21,.08);margin-bottom:20px" hidden>
+            <p class="surtitre" style="margin:0 0 6px">Étape 3 sur 3 · Step 3 of 3</p>
+            <p lang="fr" style="margin:0 0 6px">Votre accès est prêt. Voici votre tableau de bord : vos tâches, votre journal quotidien et les règles de contribution. <strong>Étape suivante :</strong> lisez les règles ci-dessous, puis notez chaque jour ce que vous avez avancé.</p>
+            <p lang="en" style="margin:0 0 10px;opacity:.85">Your access is ready. This is your dashboard: your tasks, your daily log and the contribution rules. <strong>Next step:</strong> read the rules below, then note what you worked on each day.</p>
+            <button type="button" id="btn-intro-ok" class="bouton bouton-petit bouton-jaune">J'ai compris / Got it</button>
+          </div>
 
           <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
             <p style="margin:0 0 6px;font-weight:700">Règles de contribution GitHub</p>
@@ -100,6 +153,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=3"></script>
+  <script src="equipe.js?v=5"></script>
 </body>
 </html>

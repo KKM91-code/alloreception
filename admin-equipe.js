@@ -67,20 +67,9 @@
           td.textContent = v;
           tr.appendChild(td);
         }
+        // Lecture seule : la seule façon de signer est la page de signature (equipe.html).
         const tdEnt = document.createElement("td");
-        const btnEnt = document.createElement("button");
-        btnEnt.type = "button";
-        btnEnt.className = "bouton bouton-contour-clair bouton-petit";
-        btnEnt.textContent = c.entente_signee ? "Signée ✅" : "En attente";
-        btnEnt.addEventListener("click", async () => {
-          try {
-            await appeler({ action: "admin_maj_collaborateur", id: c.id, entente_signee: !c.entente_signee });
-            await charger();
-          } catch (err) {
-            afficher(err.message, true);
-          }
-        });
-        tdEnt.appendChild(btnEnt);
+        tdEnt.textContent = c.entente_signee ? "Signée ✅" : "En attente";
         tr.appendChild(tdEnt);
 
         const tdAct = document.createElement("td");

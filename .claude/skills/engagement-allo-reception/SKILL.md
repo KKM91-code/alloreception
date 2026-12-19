@@ -9,7 +9,7 @@ description: Trouver des clients potentiels sur Facebook, Instagram et X, créer
 - Allo Réception : réceptionniste virtuelle 24/7, français et anglais sur tous les forfaits payants, pour toutes les entreprises (garages, cliniques, restaurants, dentistes...). Dans les publications, dire « réceptionniste virtuelle », jamais « IA ».
 - Comptes : Facebook (page Allo Réception), Instagram alloreception613, X @TjeckTom9727.
 - Site : https://alloreception.ca
-- Offre actuelle (vérifier forfaits.html avant chaque publication) : Forfait Gratuit sans carte (20 messages), Solo 33 $/mois, Essentiel 89 $/mois, Pro 199 $/mois (Google Agenda + SMS), Premium 399 $/mois. Paiement dès le premier jour, sans engagement en mensuel.
+- Offre actuelle (vérifier forfaits.html avant chaque publication) : Forfait Gratuit sans carte (3 appels gratuits de 3 min 20 s, 10 minutes au total), Solo 33 $/mois, Essentiel 89 $/mois, Pro 199 $/mois (Google Agenda + SMS), Premium 399 $/mois. Paiement dès le premier jour, sans engagement en mensuel.
 - **Il n'y a plus d'essai gratuit de 14 jours** (retiré le 29 novembre 2026) : ne jamais l'écrire.
 - Ne jamais montrer le visage ni le nom du propriétaire.
 - Toujours me répondre en français.

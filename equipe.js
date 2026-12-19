@@ -21,6 +21,24 @@
   const elMeta = document.getElementById("eq-meta");
   const elTaches = document.getElementById("eq-taches");
   const elHistorique = document.getElementById("eq-historique");
+  const blocParcours = document.getElementById("bloc-parcours");
+  const parEtape = document.getElementById("par-etape");
+  const parTitre = document.getElementById("par-titre");
+  const parMsg = document.getElementById("par-message");
+  const parMdp = document.getElementById("par-panneau-mdp");
+  const parAccord = document.getElementById("par-panneau-accord");
+  const formParcoursMdp = document.getElementById("form-parcours-mdp");
+  const formParcoursAccord = document.getElementById("form-parcours-accord");
+  const elAccordTexte = document.getElementById("par-accord-texte");
+  const btnSigner = document.getElementById("btn-signer");
+  const btnOubli = document.getElementById("btn-oubli");
+  const elIntro = document.getElementById("eq-intro");
+  const btnIntroOk = document.getElementById("btn-intro-ok");
+
+  let modeRecuperation = false;   // vrai quand la personne arrive par le lien « mot de passe oublié »
+  let versionAccord = "";
+  let accordCharge = false;
+  const CLE_INTRO = "equipe_intro_vue";
 
   function estCourrielPro(mail) {
     return /^[a-z0-9._%+-]+@alloreception\.ca$/i.test(String(mail || "").trim());
@@ -131,38 +149,89 @@
     }
   }
 
+  function toutCacher() {
+    blocConnexion.hidden = true;
+    blocEspace.hidden = true;
+    blocParcours.hidden = true;
+  }
+
+  function montrerConnexion() {
+    toutCacher();
+    blocConnexion.hidden = false;
+    btnDeconnexion.hidden = true;
+  }
+
+  // Écran du parcours : « Étape n sur 3 » + explication en français et en anglais.
+  function montrerParcours(etape) {
+    toutCacher();
+    blocParcours.hidden = false;
+    btnDeconnexion.hidden = false;
+    afficherMsg(parMsg, "", false);
+    parMdp.hidden = etape !== "mot_de_passe";
+    parAccord.hidden = etape !== "accord";
+    if (etape === "mot_de_passe") {
+      parEtape.textContent = modeRecuperation ? "Réinitialisation · Password reset" : "Étape 1 sur 3 · Step 1 of 3";
+      parTitre.textContent = "Choisissez votre mot de passe / Choose your password";
+    } else {
+      parEtape.textContent = "Étape 2 sur 3 · Step 2 of 3";
+      parTitre.textContent = "Accord de confidentialité / Confidentiality agreement";
+      chargerAccord();
+    }
+  }
+
+  // Le texte de l'accord vient du serveur (réservé aux collaborateurs connectés) ; on refuse de signer
+  // si sa version ne correspond pas à celle que le serveur attend.
+  async function chargerAccord() {
+    if (accordCharge) return;
+    btnSigner.disabled = true;
+    try {
+      const rep = await appelerServeur({ action: "lire_accord" });
+      if (!rep.texte || rep.version !== versionAccord) throw new Error("version différente");
+      elAccordTexte.textContent = rep.texte;
+      accordCharge = true;
+      btnSigner.disabled = false;
+    } catch (_) {
+      elAccordTexte.textContent = "Le texte de l'accord n'a pas pu être chargé. Rechargez la page. / The agreement could not be loaded. Please reload the page.";
+      afficherMsg(parMsg, "Impossible de signer pour le moment : le texte de l'accord est indisponible. / Cannot sign right now: the agreement text is unavailable.", true);
+    }
+  }
+
+  function introDejaVue() {
+    try { return localStorage.getItem(CLE_INTRO) === "1"; } catch (_) { return false; }
+  }
+
   async function chargerEspace() {
     const { data: sess } = await sb.auth.getSession();
     const user = sess?.session?.user;
     if (!user?.email) {
-      blocConnexion.hidden = false;
-      blocEspace.hidden = true;
-      btnDeconnexion.hidden = true;
+      montrerConnexion();
       return;
     }
     if (!estCourrielPro(user.email)) {
       await sb.auth.signOut();
-      blocConnexion.hidden = false;
-      blocEspace.hidden = true;
-      btnDeconnexion.hidden = true;
+      montrerConnexion();
       afficherMsg(msgConnexion, "Accès refusé : utilisez obligatoirement un identifiant @alloreception.ca.", true);
       return;
     }
     try {
+      const st = await appelerServeur({ action: "statut" });
+      versionAccord = st.version_accord || "";
+      if (modeRecuperation || st.etape === "mot_de_passe") { montrerParcours("mot_de_passe"); return; }
+      if (st.etape === "accord") { montrerParcours("accord"); return; }
+
       const res = await appelerServeur({ action: "mon_espace" });
-      blocConnexion.hidden = true;
+      toutCacher();
       blocEspace.hidden = false;
       btnDeconnexion.hidden = false;
+      elIntro.hidden = introDejaVue();
       elNom.textContent = `Bonjour ${res.profil.nom}`;
-      const entente = res.profil.entente_signee ? "Entente signée ✅" : "Entente en attente de signature";
+      const entente = res.profil.entente_signee ? "Accord signé ✅" : "Accord en attente de signature";
       elMeta.textContent = `${res.profil.courriel} · Rôle : ${res.profil.role_libelle} · ${entente}`;
       rendreTaches(res.taches || []);
       rendreHistorique(res.historique || []);
     } catch (err) {
       await sb.auth.signOut();
-      blocConnexion.hidden = false;
-      blocEspace.hidden = true;
-      btnDeconnexion.hidden = true;
+      montrerConnexion();
       afficherMsg(msgConnexion, err.message, true);
     }
   }
@@ -213,7 +282,89 @@
     afficherMsg(msgEspace, "Votre mot de passe a bien été mis à jour.", false);
   });
 
+  // Étape 1 : choisir son propre mot de passe.
+  formParcoursMdp?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    afficherMsg(parMsg, "", false);
+    const nouveau = String(formParcoursMdp.nouveau.value || "");
+    const confirmation = String(formParcoursMdp.confirmation.value || "");
+    if (nouveau.length < 10) {
+      afficherMsg(parMsg, "10 caractères minimum. / At least 10 characters.", true);
+      return;
+    }
+    if (nouveau !== confirmation) {
+      afficherMsg(parMsg, "Les deux mots de passe ne sont pas identiques. / The two passwords do not match.", true);
+      return;
+    }
+    const { error } = await sb.auth.updateUser({ password: nouveau });
+    if (error) {
+      afficherMsg(parMsg, "Mot de passe refusé : " + error.message + " (choisissez-en un différent du temporaire / choose one different from the temporary one).", true);
+      return;
+    }
+    try {
+      await appelerServeur({ action: "mdp_change" });
+    } catch (err) {
+      afficherMsg(parMsg, err.message, true);
+      return;
+    }
+    formParcoursMdp.reset();
+    modeRecuperation = false;
+    if (location.hash) history.replaceState(null, "", location.pathname);
+    await chargerEspace();
+  });
+
+  // Étape 2 : lire et signer l'accord.
+  formParcoursAccord?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    afficherMsg(parMsg, "", false);
+    if (!accordCharge) return;
+    btnSigner.disabled = true;
+    try {
+      await appelerServeur({
+        action: "signer_accord",
+        version: versionAccord,
+        nom: formParcoursAccord.nom.value,
+        adresse: formParcoursAccord.adresse.value,
+        accepte: formParcoursAccord.accepte.checked === true,
+      });
+      formParcoursAccord.reset();
+      try { localStorage.removeItem(CLE_INTRO); } catch (_) { /* facultatif */ }
+      await chargerEspace();
+    } catch (err) {
+      afficherMsg(parMsg, err.message, true);
+      btnSigner.disabled = false;
+    }
+  });
+
+  // Étape 3 : l'introduction du tableau de bord se ferme une fois comprise (mémorisé dans ce navigateur).
+  btnIntroOk?.addEventListener("click", () => {
+    elIntro.hidden = true;
+    try { localStorage.setItem(CLE_INTRO, "1"); } catch (_) { /* facultatif */ }
+  });
+
+  // « Mot de passe oublié » : envoie un lien de réinitialisation à l'adresse @alloreception.ca saisie.
+  btnOubli?.addEventListener("click", async () => {
+    afficherMsg(msgConnexion, "", false);
+    const mail = String(formConnexion.courriel.value || "").trim().toLowerCase();
+    if (!estCourrielPro(mail)) {
+      afficherMsg(msgConnexion, "Inscrivez d'abord votre identifiant @alloreception.ca. / Enter your @alloreception.ca username first.", true);
+      return;
+    }
+    await sb.auth.resetPasswordForEmail(mail, { redirectTo: location.origin + location.pathname });
+    // Même réponse que l'adresse existe ou non, pour ne pas révéler qui a un compte.
+    afficherMsg(msgConnexion, "Si cette adresse a un compte, un lien vient d'être envoyé. / If this address has an account, a link has just been sent.", false);
+  });
+
+  // Arrivée par le lien du courriel : on demande un nouveau mot de passe.
+  sb.auth.onAuthStateChange((evt) => {
+    if (evt === "PASSWORD_RECOVERY") {
+      modeRecuperation = true;
+      setTimeout(chargerEspace, 0);
+    }
+  });
+
   btnDeconnexion?.addEventListener("click", async () => {
+    modeRecuperation = false;
     await sb.auth.signOut();
     afficherMsg(msgConnexion, "Vous êtes déconnecté.", false);
     await chargerEspace();
