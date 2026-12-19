@@ -190,13 +190,31 @@
   // ---------------- Page Connexion ----------------
   if (page === "connexion") {
     var params = new URLSearchParams(location.search);
-    var retour = params.get("retour") || "espace-client.html";
-    if (!/^[a-z-]+\.html$/.test(retour)) retour = "espace-client.html";
+    var retourDemande = params.get("retour");
+    var retourValide = retourDemande && /^[a-z-]+\.html$/.test(retourDemande) ? retourDemande : "";
+    var retour = retourValide || "espace-client.html";
     var formC = document.getElementById("form-connexion");
     var formN = document.getElementById("form-nouveau");
     var form2fa = document.getElementById("form-2fa");
     var form2faCfg = document.getElementById("form-2fa-config");
     var enrolementConnexionId = null;
+    function estCourrielEquipe(mail) {
+      return /^[a-z0-9._%+-]+@alloreception\.ca$/i.test(String(mail || "").trim());
+    }
+    async function afficherFormNouveau() {
+      formC.hidden = true;
+      formN.hidden = false;
+      try {
+        var s = (await sb.auth.getSession()).data.session;
+        if (s && s.user && estCourrielEquipe(s.user.email)) {
+          formN.motdepasse.minLength = 10;
+          var lbl = formN.motdepasse.closest("label");
+          if (lbl && lbl.firstChild && lbl.firstChild.nodeType === 3) {
+            lbl.firstChild.textContent = "Nouveau mot de passe (10 caractères minimum)";
+          }
+        }
+      } catch (e) {}
+    }
     async function continuerApresMotDePasse() {
       var aal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
       if (aal.data && aal.data.currentLevel === "aal2") {
@@ -214,14 +232,14 @@
     }
 
     sb.auth.onAuthStateChange(function (evt) {
-      if (evt === "PASSWORD_RECOVERY") { formC.hidden = true; formN.hidden = false; }
+      if (evt === "PASSWORD_RECOVERY") { afficherFormNouveau(); }
     });
     if (jetonLien) {
       // Lien « mot de passe oublié » ou « lien de connexion » reçu par courriel
       formC.hidden = true;
       activerLien(typeLien === "recovery" ? "Choisir mon nouveau mot de passe" : "Me connecter").then(function (ok) {
         if (!ok) { formC.hidden = false; return; }
-        if (typeLien === "recovery") { formN.hidden = false; } else { location.replace(retour); }
+        if (typeLien === "recovery") { afficherFormNouveau(); } else { location.replace(retour); }
       });
     } else if (erreurLien) {
       messageLienInvalide();
@@ -283,7 +301,11 @@
     });
     formN.addEventListener("submit", async function (ev) {
       ev.preventDefault();
-      if (formN.motdepasse.value.length < 8) return message("Le mot de passe doit avoir au moins 8 caractères.", "erreur");
+      var sess = (await sb.auth.getSession()).data.session;
+      var courrielActuel = sess && sess.user && sess.user.email ? sess.user.email : "";
+      var estEquipe = estCourrielEquipe(courrielActuel);
+      var minMdp = estEquipe ? 10 : 8;
+      if (formN.motdepasse.value.length < minMdp) return message("Le mot de passe doit avoir au moins " + minMdp + " caractères.", "erreur");
       var b = formN.querySelector("button[type=submit]");
       if (b && b.disabled) return;
       occupe(b, true, "Enregistrement…");
@@ -294,7 +316,9 @@
         var c = codeErreur(r.error);
         return message(c === "session_not_found" || c === "otp_expired" ? "Le lien a expiré. Recommencez « Mot de passe oublié »." : "Votre mot de passe n'a PAS été enregistré : " + enFrancais(r.error), "erreur");
       }
-      location.replace(retour);
+      var mailFinal = courrielActuel || (r.data && r.data.user && r.data.user.email) || "";
+      var destination = (!retourValide && estCourrielEquipe(mailFinal)) ? "equipe.html" : retour;
+      location.replace(destination);
     });
   }
 
