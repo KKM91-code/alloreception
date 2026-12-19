@@ -91,6 +91,13 @@
             </form>
           </div>
 
+          <div id="par-panneau-lettre" hidden>
+            <p lang="fr">Voici une lettre qui explique où nous voulons aller ensemble. <strong>Elle ne se signe pas</strong> : lisez-la, puis cliquez sur « J'ai lu ». Votre tableau de bord s'ouvre ensuite.</p>
+            <p lang="en" style="opacity:.85">Here is a letter explaining where we want to go together. <strong>It is not signed</strong>: read it, then click "I have read it". Your dashboard opens next.</p>
+            <pre id="par-lettre-texte" tabindex="0" aria-label="Texte de la lettre d'intention" style="white-space:pre-wrap;max-height:380px;overflow:auto;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);font:inherit;line-height:1.5">Chargement… / Loading…</pre>
+            <button type="button" id="btn-lettre-lue" class="bouton bouton-jaune" style="margin-top:14px" disabled>J'ai lu / I have read it</button>
+          </div>
+
           <div id="par-panneau-accord" hidden>
             <p lang="fr">Lisez l'accord ci-dessous en entier, inscrivez votre nom complet et votre adresse postale, cochez la case, puis cliquez sur « Signer ». <strong>Étape suivante :</strong> votre tableau de bord s'ouvre.</p>
             <p lang="en" style="opacity:.85">Read the agreement below in full, enter your full name and mailing address, tick the box, then click "Sign". <strong>Next step:</strong> your dashboard opens. (The agreement is written in French; ask us if you need help understanding it.)</p>
@@ -155,6 +162,18 @@
               <div class="stat"><p class="mono">Terminées</p><p class="stat-val" id="kpi-taches-term" style="color:var(--vert)">0</p></div>
               <div class="stat"><p class="mono">En cours</p><p class="stat-val" id="kpi-taches-cours" style="color:var(--jaune)">0</p></div>
               <div class="stat"><p class="mono">Journal / Validées</p><p class="stat-val" id="kpi-journal">0</p></div>
+            </div>
+
+            <div id="eq-progression" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(74,222,128,.35);background:rgba(34,197,94,.07);margin-bottom:20px" hidden>
+              <p style="margin:0 0 8px;font-weight:700">Ma progression</p>
+              <div class="grille-stats grille-admin" style="margin-bottom:10px">
+                <div class="stat"><p class="mono">Tâches approuvées</p><p class="stat-val" id="prog-taches">0</p></div>
+                <div class="stat"><p class="mono">Mon apport</p><p class="stat-val" id="prog-pct" style="color:var(--vert)">0 %</p><p class="stat-detail" id="prog-detail"></p></div>
+                <div class="stat"><p class="mono">Clients payants</p><p class="stat-val" id="prog-clients">0</p><p class="stat-detail" id="prog-objectif"></p></div>
+              </div>
+              <p style="margin:0 0 6px;font-size:.9rem;line-height:1.5">Mon apport = les points de mes tâches approuvées par le fondateur, divisés par le total des points de tous les collaborateurs. Rappel : l'intention est un pot commun de 30 % des profits au maximum, partagé selon l'apport de chacun.</p>
+              <p style="margin:0 0 6px;font-size:.78rem;opacity:.7">Incorporation prévue au plus tard à 200 clients payants.</p>
+              <p style="margin:0;font-size:.85rem;opacity:.85"><strong>Indication seulement, pas un engagement.</strong> La formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment. The final formula will be set in the agreement, after legal review.</em></p>
             </div>
 
             <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
@@ -383,6 +402,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=7"></script>
+  <script src="equipe.js?v=9"></script>
 </body>
 </html>

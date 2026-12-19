@@ -30,6 +30,10 @@
   const parMsg = document.getElementById("par-message");
   const parMdp = document.getElementById("par-panneau-mdp");
   const parAccord = document.getElementById("par-panneau-accord");
+  const parLettre = document.getElementById("par-panneau-lettre");
+  const elLettreTexte = document.getElementById("par-lettre-texte");
+  const btnLettreLue = document.getElementById("btn-lettre-lue");
+  let versionLettre = "";
   const formParcoursMdp = document.getElementById("form-parcours-mdp");
   const formParcoursAccord = document.getElementById("form-parcours-accord");
   const elAccordTexte = document.getElementById("par-accord-texte");
@@ -171,6 +175,12 @@
         }
       });
       barre.appendChild(select);
+      if (t.en_attente_approbation) {
+        const att = document.createElement("span");
+        att.style.cssText = "font-size:.85rem;opacity:.9";
+        att.textContent = "Terminée : en attente d'approbation du fondateur. La tâche suivante apparaîtra après. / Done: waiting for the founder's approval. The next task will appear after.";
+        barre.appendChild(att);
+      }
       carte.appendChild(barre);
       elTaches.appendChild(carte);
     }
@@ -421,6 +431,13 @@
     afficherMsg(parMsg, "", false);
     parMdp.hidden = etape !== "mot_de_passe";
     parAccord.hidden = etape !== "accord";
+    if (parLettre) parLettre.hidden = etape !== "lettre";
+    if (etape === "lettre") {
+      parEtape.textContent = "Lettre d'intention · Letter of intent (aucune signature / no signature)";
+      parTitre.textContent = "Où nous voulons aller ensemble / Where we want to go together";
+      chargerLettre();
+      return;
+    }
     if (etape === "mot_de_passe") {
       parEtape.textContent = modeRecuperation ? "Réinitialisation · Password reset" : "Étape 1 sur 3 · Step 1 of 3";
       parTitre.textContent = "Choisissez votre mot de passe / Choose your password";
@@ -430,6 +447,32 @@
       chargerAccord();
     }
   }
+
+  // Lettre d'intention (ne se signe pas) : texte du serveur, puis « J'ai lu » enregistre la version et la date.
+  async function chargerLettre() {
+    if (!elLettreTexte || !btnLettreLue) return;
+    btnLettreLue.disabled = true;
+    try {
+      const rep = await appelerServeur({ action: "lire_lettre" });
+      if (!rep.texte) throw new Error("vide");
+      versionLettre = rep.version;
+      elLettreTexte.textContent = rep.texte;
+      btnLettreLue.disabled = false;
+    } catch (_) {
+      elLettreTexte.textContent = "La lettre n'a pas pu être chargée. Rechargez la page. / The letter could not be loaded. Please reload the page.";
+    }
+  }
+
+  btnLettreLue?.addEventListener("click", async () => {
+    btnLettreLue.disabled = true;
+    try {
+      await appelerServeur({ action: "lettre_lue", version: versionLettre });
+      await chargerEspace();
+    } catch (err) {
+      afficherMsg(parMsg, err.message, true);
+      btnLettreLue.disabled = false;
+    }
+  });
 
   async function chargerAccord() {
     if (accordCharge) return;
@@ -450,6 +493,23 @@
     try { return localStorage.getItem(CLE_INTRO) === "1"; } catch (_) { return false; }
   }
 
+  // « Ma progression » : des nombres seulement (aucune donnée de client). Une erreur ici ne bloque jamais le tableau de bord.
+  async function chargerProgression() {
+    const bloc = document.getElementById("eq-progression");
+    if (!bloc) return;
+    try {
+      const p = await appelerServeur({ action: "ma_progression" });
+      setText("prog-taches", p.taches_approuvees);
+      setText("prog-pct", String(p.pourcentage).replace(".", ",") + " %");
+      setText("prog-detail", p.mes_points + " point(s) sur " + p.total_points);
+      setText("prog-clients", p.clients_payants);
+      setText("prog-objectif", p.prochain_objectif ? "Prochain objectif : " + p.prochain_objectif : "Objectif de 200 atteint");
+      bloc.hidden = false;
+    } catch (_) {
+      bloc.hidden = true;
+    }
+  }
+
   async function chargerEspace() {
     const { data: sess } = await sb.auth.getSession();
     const user = sess?.session?.user;
@@ -468,6 +528,7 @@
       versionAccord = st.version_accord || "";
       if (modeRecuperation || st.etape === "mot_de_passe") { montrerParcours("mot_de_passe"); return; }
       if (st.etape === "accord") { montrerParcours("accord"); return; }
+      if (st.lettre_a_lire) { montrerParcours("lettre"); return; }
 
       const res = await appelerServeur({ action: "mon_espace" });
       toutCacher();
@@ -478,7 +539,13 @@
       const entente = res.profil.entente_signee ? "Accord signé ✅" : "Accord en attente de signature";
       elMeta.textContent = `${res.profil.courriel} · Rôle : ${res.profil.role_libelle} · ${entente}`;
       rendreTaches(res.taches || []);
+      // Une seule tâche est visible à la fois ; les compteurs viennent du serveur (sans titres des tâches suivantes).
+      if (res.suivi) {
+        setText("kpi-taches-total", res.suivi.total);
+        setText("kpi-taches-term", res.suivi.faites);
+      }
       rendreHistorique(res.historique || []);
+      chargerProgression();
 
       const ongletInit = location.hash.replace(/^#/, "");
       ouvrirOnglet(PAGES.includes(ongletInit) ? ongletInit : "mon-espace");

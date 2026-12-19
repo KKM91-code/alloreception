@@ -95,11 +95,61 @@
       for (const t of taches) {
         const tr = document.createElement("tr");
         const nomCollab = parId[t.collaborateur_id]?.nom || "—";
-        for (const v of [nomCollab, t.titre, t.priorite, libStatut[t.statut] || t.statut]) {
+        // Ordre de la tâche, et laquelle est « active » (la seule visible par la personne) : la première non approuvée.
+        const siennes = taches.filter((x) => x.collaborateur_id === t.collaborateur_id && x.points == null)
+          .sort((a, b) => (a.ordre || 0) - (b.ordre || 0) || String(a.cree_le).localeCompare(String(b.cree_le)));
+        const etat = t.points != null ? "" : (siennes[0] && siennes[0].id === t.id ? " · ACTIVE" : " · en attente");
+        for (const v of [nomCollab, "#" + (t.ordre || 0) + " " + t.titre, t.priorite, (libStatut[t.statut] || t.statut) + etat]) {
           const td = document.createElement("td");
           td.textContent = v;
           tr.appendChild(td);
         }
+        // Approbation : seulement pour une tâche terminée. Le propriétaire choisit 1, 2 ou 3 points selon la taille.
+        const tdApp = document.createElement("td");
+        if (t.statut !== "termine") {
+          tdApp.textContent = "—";
+        } else if (t.points) {
+          tdApp.textContent = "Approuvée · " + t.points + " pt" + (t.points > 1 ? "s" : "") + " ";
+          const btnRetirer = document.createElement("button");
+          btnRetirer.type = "button";
+          btnRetirer.className = "bouton bouton-contour-clair bouton-petit";
+          btnRetirer.textContent = "Retirer";
+          btnRetirer.addEventListener("click", async () => {
+            try {
+              await appeler({ action: "admin_approuver_tache", id: t.id, points: 0 });
+              await charger();
+            } catch (err) {
+              afficher(err.message, true);
+            }
+          });
+          tdApp.appendChild(btnRetirer);
+        } else {
+          const sel = document.createElement("select");
+          sel.setAttribute("aria-label", "Points de la tâche");
+          for (const [v, lib] of [["1", "1 point (petite)"], ["2", "2 points (moyenne)"], ["3", "3 points (grosse)"]]) {
+            const o = document.createElement("option");
+            o.value = v;
+            o.textContent = lib;
+            sel.appendChild(o);
+          }
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "bouton bouton-jaune bouton-petit";
+          btn.textContent = "Approuver";
+          btn.addEventListener("click", async () => {
+            btn.disabled = true;
+            try {
+              await appeler({ action: "admin_approuver_tache", id: t.id, points: Number(sel.value) });
+              await charger();
+            } catch (err) {
+              afficher(err.message, true);
+              btn.disabled = false;
+            }
+          });
+          tdApp.appendChild(sel);
+          tdApp.appendChild(btn);
+        }
+        tr.appendChild(tdApp);
         tbTaches.appendChild(tr);
       }
 
