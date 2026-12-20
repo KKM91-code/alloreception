@@ -171,9 +171,27 @@
                 <div class="stat"><p class="mono">Mon apport</p><p class="stat-val" id="prog-pct" style="color:var(--vert)">0 %</p><p class="stat-detail" id="prog-detail"></p></div>
                 <div class="stat"><p class="mono">Clients payants</p><p class="stat-val" id="prog-clients">0</p><p class="stat-detail" id="prog-objectif"></p></div>
               </div>
-              <p style="margin:0 0 6px;font-size:.9rem;line-height:1.5">Mon apport = les points de mes tâches approuvées par le fondateur, divisés par le total des points de tous les collaborateurs. Rappel : l'intention est un pot commun de 30 % des profits au maximum, partagé selon l'apport de chacun.</p>
+              <p style="margin:0 0 6px;font-size:.9rem;line-height:1.5">Mon apport = mes points (tâches et contributions approuvées par le fondateur) divisés par le total des points des collaborateurs actifs. Mes points et mon pourcentage sont privés : personne d'autre ne les voit, et je ne vois pas ceux des autres.</p>
               <p style="margin:0 0 6px;font-size:.78rem;opacity:.7">Incorporation prévue au plus tard à 200 clients payants.</p>
               <p style="margin:0;font-size:.85rem;opacity:.85"><strong>Indication seulement, pas un engagement.</strong> La formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment. The final formula will be set in the agreement, after legal review.</em></p>
+            </div>
+
+            <div id="eq-travail" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(148,163,184,.07);margin-bottom:20px" hidden>
+              <p style="margin:0 0 8px;font-weight:700">Travail approuvé de l'équipe <span style="font-weight:400;opacity:.7">/ <em>Approved team work</em></span></p>
+              <ul id="eq-travail-liste" style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.6"></ul>
+              <p id="eq-travail-vide" style="margin:0;font-size:.9rem;opacity:.75" hidden>Rien d'approuvé pour le moment. / <em>Nothing approved yet.</em></p>
+              <p style="margin:8px 0 0;font-size:.8rem;opacity:.7">Les points ne sont pas affichés dans cette liste. / <em>Points are not shown in this list.</em></p>
+            </div>
+
+            <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.35);background:rgba(250,204,21,.07);margin-bottom:20px">
+              <p style="margin:0 0 6px;font-weight:700">Comment les points sont calculés <span style="font-weight:400;opacity:.7">/ <em>How points are calculated</em></span></p>
+              <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.6">
+                <li>Chaque tâche ou contribution approuvée par le fondateur vaut 1, 2 ou 3 points (petite, moyenne, grosse). Une pull request ou une entrée de journal faite de votre propre initiative compte aussi. / <em>Each task or contribution approved by the founder is worth 1, 2 or 3 points. Work you do on your own initiative counts too.</em></li>
+                <li>Mon pourcentage = mes points divisés par le total des points des collaborateurs actifs. / <em>My percentage = my points divided by the total points of active collaborators.</em></li>
+                <li>Le pot commun est de 30 % au maximum : le fondateur garde au moins 70 %. / <em>The shared pool is 30 % at most: the founder keeps at least 70 %.</em></li>
+                <li>Les points et le pourcentage sont privés : chacun ne voit que les siens. / <em>Points and percentage are private: everyone sees only their own.</em></li>
+              </ul>
+              <p style="margin:6px 0 0;font-size:.8rem;opacity:.7">Indication seulement, pas un engagement : la formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment.</em></p>
             </div>
 
             <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
@@ -409,6 +427,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=10"></script>
+  <script src="equipe.js?v=12"></script>
 </body>
 </html>

@@ -498,6 +498,28 @@
     try { return localStorage.getItem(CLE_INTRO) === "1"; } catch (_) { return false; }
   }
 
+  // Travail approuvé de toute l'équipe : nom, titre, type et date. Aucun point (les points sont privés).
+  async function chargerTravailEquipe() {
+    const bloc = document.getElementById("eq-travail");
+    const liste = document.getElementById("eq-travail-liste");
+    if (!bloc || !liste) return;
+    try {
+      const r = await appelerServeur({ action: "travail_equipe" });
+      liste.textContent = "";
+      const lib = { tache: "tâche", pull_request: "pull request", journal: "journal" };
+      for (const t of r.travail || []) {
+        const li = document.createElement("li");
+        li.textContent = `${String(t.date).slice(0, 10)} · ${t.nom} · ${lib[t.type] || t.type} · ${t.titre}`;
+        liste.appendChild(li);
+      }
+      const vide = document.getElementById("eq-travail-vide");
+      if (vide) vide.hidden = (r.travail || []).length > 0;
+      bloc.hidden = false;
+    } catch (_) {
+      bloc.hidden = true;
+    }
+  }
+
   // « Ma progression » : des nombres seulement (aucune donnée de client). Une erreur ici ne bloque jamais le tableau de bord.
   async function chargerProgression() {
     const bloc = document.getElementById("eq-progression");
@@ -506,7 +528,10 @@
       const p = await appelerServeur({ action: "ma_progression" });
       setText("prog-taches", p.taches_approuvees);
       setText("prog-pct", String(p.pourcentage).replace(".", ",") + " %");
-      setText("prog-detail", p.mes_points + " point(s) sur " + p.total_points);
+      let detail = p.mes_points + " point(s)";
+      if (p.contributions_approuvees) detail += " (dont " + p.contributions_approuvees + " contribution(s) hors tâche)";
+      if (p.contributions_en_attente) detail += " · " + p.contributions_en_attente + " contribution(s) en attente d'approbation";
+      setText("prog-detail", detail);
       setText("prog-clients", p.clients_payants);
       setText("prog-objectif", p.prochain_objectif ? "Prochain objectif : " + p.prochain_objectif : "Objectif de 200 atteint");
       setText("ev-taches", p.taches_approuvees);
@@ -554,6 +579,7 @@
       rendreHistorique(res.historique || []);
       afficherEvolutionPersonnelle(res.historique || []);
       chargerProgression();
+      chargerTravailEquipe();
 
       const ongletInit = location.hash.replace(/^#/, "");
       ouvrirOnglet(PAGES.includes(ongletInit) ? ongletInit : "mon-espace");

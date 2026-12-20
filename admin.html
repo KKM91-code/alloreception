@@ -441,6 +441,24 @@
               </table>
             </div>
 
+            <h3 style="margin:0 0 10px">Contributions hors tâche (pull request, journal faits de leur propre initiative)</h3>
+            <p class="note-compte" style="margin:0 0 10px">Tout travail utile compte : approuvez avec 1, 2 ou 3 points, comme une tâche. Personne ne peut approuver son propre travail.</p>
+            <form id="form-admin-creer-contrib" class="admin-filtres" style="margin-bottom:10px">
+              <label class="admin-filtre" for="contrib-collab">Personne <select id="contrib-collab"></select></label>
+              <label class="admin-filtre" for="contrib-type">Type
+                <select id="contrib-type"><option value="pull_request">Pull request</option><option value="journal">Entrée de journal</option></select>
+              </label>
+              <label class="admin-filtre" for="contrib-titre">Titre <input id="contrib-titre" type="text" maxlength="200" required></label>
+              <label class="admin-filtre" for="contrib-ref">Lien ou date <input id="contrib-ref" type="text" maxlength="300"></label>
+              <button type="submit" class="bouton bouton-contour-clair bouton-petit">Ajouter</button>
+            </form>
+            <div class="tableau-conteneur tableau-admin" style="margin-bottom:20px">
+              <table class="comparatif tableau-texte">
+                <thead><tr><th scope="col">Collaborateur</th><th scope="col">Type</th><th scope="col">Contribution</th><th scope="col">Approbation</th></tr></thead>
+                <tbody id="eq-admin-liste-contribs"></tbody>
+              </table>
+            </div>
+
             <h3 style="margin:0 0 10px">Journal quotidien &amp; Vision de l'équipe (validés ou en attente)</h3>
             <div class="tableau-conteneur tableau-admin">
               <table class="comparatif tableau-texte">
@@ -495,6 +513,6 @@
   <script src="anim.js?v=27"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
   <script src="admin.js?v=27"></script>
-  <script src="admin-equipe.js?v=6"></script>
+  <script src="admin-equipe.js?v=7"></script>
 </body>
 </html>
