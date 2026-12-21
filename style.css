@@ -2636,6 +2636,33 @@ summary {
   .grille-forfaits-5 .forfait { padding: 28px 18px; }
   .grille-forfaits-5 .prix { white-space: nowrap; }
   .grille-forfaits-5 .prix .montant, .grille-forfaits-5 .prix .montant-fixe { font-size: 2.25rem; }
+  /* Les rangées des 5 cartes s'alignent entre elles : les boutons tombent au même niveau */
+  .grille-forfaits-5 .forfait {
+    display: grid;
+    grid-row: span 9;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    padding-inline: 14px;
+  }
+  /* 5 cartes côte à côte : texte un peu plus petit pour que « Commencer gratuitement » tienne */
+  .grille-forfaits.grille-forfaits-5 .forfait > .bouton {
+    padding-inline: 8px;
+    font-size: clamp(0.72rem, 0.3rem + 0.7vw, 0.88rem);
+  }
+}
+/* Boutons des forfaits : même largeur, même hauteur, texte sur une seule ligne */
+.grille-forfaits .forfait > .bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 .prix .montant-fixe { font-family: var(--police-titre); font-size: 3.2rem; font-weight: 800; color: var(--titre); letter-spacing: -0.03em; }
 dialog.inscription-gratuite { max-width: 520px; }
