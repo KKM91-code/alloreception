@@ -3497,3 +3497,77 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
   .bureau-slide { animation: none; opacity: 0; }
   .bureau-slide:nth-child(1) { opacity: 1; }
 }
+
+/* ===== Uniformisation globale des cartes, carrés et boutons (inspirée des PR #4-#6 de Dabady) ===== */
+.cartes,
+.fonctions,
+.etapes,
+.apercu-forfaits,
+.etat-liste {
+  align-items: stretch;
+}
+.carte,
+.fonctions li,
+.etapes li,
+.apercu,
+.option-carte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.apercu {
+  overflow: visible;
+}
+.carte > .bouton,
+.contact-carte > .bouton,
+.option-carte > .bouton,
+.apercu > .bouton {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  line-height: 1.2;
+  box-sizing: border-box;
+  text-align: center;
+}
+.boutons,
+.boutons-centre,
+.actions-espace {
+  align-items: center;
+}
+.boutons .bouton,
+.boutons-centre .bouton,
+.actions-espace .bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+.admin-nav a,
+.admin-nav > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  box-sizing: border-box;
+}
+.admin-carte {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
