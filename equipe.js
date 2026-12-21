@@ -30,6 +30,10 @@
   const parMsg = document.getElementById("par-message");
   const parMdp = document.getElementById("par-panneau-mdp");
   const parAccord = document.getElementById("par-panneau-accord");
+  const parLettre = document.getElementById("par-panneau-lettre");
+  const elLettreTexte = document.getElementById("par-lettre-texte");
+  const btnLettreLue = document.getElementById("btn-lettre-lue");
+  let versionLettre = "";
   const formParcoursMdp = document.getElementById("form-parcours-mdp");
   const formParcoursAccord = document.getElementById("form-parcours-accord");
   const elAccordTexte = document.getElementById("par-accord-texte");
@@ -171,6 +175,12 @@
         }
       });
       barre.appendChild(select);
+      if (t.en_attente_approbation) {
+        const att = document.createElement("span");
+        att.style.cssText = "font-size:.85rem;opacity:.9";
+        att.textContent = "Terminée : en attente d'approbation du fondateur. La tâche suivante apparaîtra après. / Done: waiting for the founder's approval. The next task will appear after.";
+        barre.appendChild(att);
+      }
       carte.appendChild(barre);
       elTaches.appendChild(carte);
     }
@@ -251,35 +261,41 @@
     }
   }
 
-  function afficherEvolution() {
-    const h = TB.historique;
+  function afficherEvolutionPersonnelle(entrees) {
+    const liste = Array.isArray(entrees) ? entrees : [];
+    const validesTotal = liste.filter((e) => e.valide).length;
+    setText("ev-entrees", liste.length);
+    setText("ev-valides", validesTotal);
+
     const parJour = {};
-    h.forEach((r) => {
-      if (!r.date) return;
-      parJour[r.date] = parJour[r.date] || { Site: 0, Serveur: 0 };
-      const part = r.partie === "Serveur" ? "Serveur" : "Site";
-      parJour[r.date][part] = (parJour[r.date][part] || 0) + 1;
+    liste.forEach((e) => {
+      const d = String(e.jour || "").slice(0, 10);
+      if (!d) return;
+      parJour[d] = parJour[d] || { valides: 0, attente: 0 };
+      if (e.valide) parJour[d].valides += 1;
+      else parJour[d].attente += 1;
     });
     const jours = Object.keys(parJour).sort();
     let max = 1;
-    jours.forEach((d) => { max = Math.max(max, parJour[d].Site + parJour[d].Serveur); });
+    jours.forEach((d) => { max = Math.max(max, parJour[d].valides + parJour[d].attente); });
     const g = 14, larg = 54, L = Math.max(640, jours.length * larg + g * 2), H = 236, b = 36;
-    let svg = `<svg viewBox="0 0 ${L} ${H}" style="width:${L}px;min-width:100%;height:auto;display:block" role="img" aria-label="Changements publiés par jour, site et serveur">`;
+    let svg = `<svg viewBox="0 0 ${L} ${H}" style="width:${L}px;min-width:100%;height:auto;display:block" role="img" aria-label="Mon activité par jour : validées et en attente">`;
     jours.forEach((d, i) => {
-      const x = g + i * larg + 10, w = larg - 20, s = parJour[d].Site, v = parJour[d].Serveur;
+      const x = g + i * larg + 10, w = larg - 20, s = parJour[d].valides, v = parJour[d].attente;
       const hs = (s / max) * (H - b - 28), hv = (v / max) * (H - b - 28), y0 = H - b;
-      svg += `<rect class="barre-serveur" rx="3" x="${x}" y="${y0 - hv}" width="${w}" height="${hv}"><title>${esc(jour(d))} : ${v} serveur</title></rect>`;
-      svg += `<rect class="barre-site" rx="3" x="${x}" y="${y0 - hv - hs}" width="${w}" height="${hs}"><title>${esc(jour(d))} : ${s} site</title></rect>`;
+      svg += `<rect class="barre-serveur" rx="3" x="${x}" y="${y0 - hv}" width="${w}" height="${hv}"><title>${esc(jour(d))} : ${v} en attente</title></rect>`;
+      svg += `<rect class="barre-site" rx="3" x="${x}" y="${y0 - hv - hs}" width="${w}" height="${hs}"><title>${esc(jour(d))} : ${s} validée(s)</title></rect>`;
       svg += `<text class="graphe-total" x="${x + w / 2}" y="${y0 - hv - hs - 7}">${s + v}</text>`;
       svg += `<text class="graphe-axe" font-size="11" x="${x + w / 2}" y="${H - 12}">${esc(jour(d).replace(/ \d{4}$/, ""))}</text>`;
     });
     const graphe = document.getElementById("tb-graphe");
-    if (graphe) graphe.innerHTML = jours.length ? `<div style="overflow-x:auto;padding-bottom:6px">${svg}</svg></div>` : '<p class="vide-admin">Aucune publication.</p>';
+    if (graphe) graphe.innerHTML = jours.length ? `<div style="overflow-x:auto;padding-bottom:6px">${svg}</svg></div>` : '<p class="vide-admin">Aucune activité enregistrée pour le moment.</p>';
+    const libType = { journal: "Avancée", vision: "Vision / Idée", tache: "Tâche", connexion: "Connexion" };
     const histo = document.getElementById("tb-historique");
     if (histo) {
-      histo.innerHTML = h.length
-        ? h.map((r) => `<tr><td class="nowrap">${esc(jour(r.date))}</td><td class="nowrap">${esc(r.heure || "")}</td><td>${esc(r.partie || "")}</td><td>${esc(r.changement || "")}</td></tr>`).join("")
-        : ligneVide(4, "Aucune publication.");
+      histo.innerHTML = liste.length
+        ? liste.map((e) => `<tr><td class="nowrap">${esc(jour(e.jour))}</td><td class="nowrap">${esc(libType[e.type] || e.type || "")}</td><td>${e.valide ? pastille("Validé", "pastille-ok") : pastille("En attente", "pastille-attention")}</td><td>${esc(e.contenu || "")}</td></tr>`).join("")
+        : ligneVide(4, "Aucune activité enregistrée pour le moment.");
     }
   }
 
@@ -391,7 +407,6 @@
       }
       afficherTravaux();
       afficherTachesProjet();
-      afficherEvolution();
     } catch (_) {
       /* non bloquant : Mon espace reste toujours accessible */
     }
@@ -421,6 +436,13 @@
     afficherMsg(parMsg, "", false);
     parMdp.hidden = etape !== "mot_de_passe";
     parAccord.hidden = etape !== "accord";
+    if (parLettre) parLettre.hidden = etape !== "lettre";
+    if (etape === "lettre") {
+      parEtape.textContent = "Lettre d'intention · Letter of intent (aucune signature / no signature)";
+      parTitre.textContent = "Où nous voulons aller ensemble / Where we want to go together";
+      chargerLettre();
+      return;
+    }
     if (etape === "mot_de_passe") {
       parEtape.textContent = modeRecuperation ? "Réinitialisation · Password reset" : "Étape 1 sur 3 · Step 1 of 3";
       parTitre.textContent = "Choisissez votre mot de passe / Choose your password";
@@ -430,6 +452,32 @@
       chargerAccord();
     }
   }
+
+  // Lettre d'intention (ne se signe pas) : texte du serveur, puis « J'ai lu » enregistre la version et la date.
+  async function chargerLettre() {
+    if (!elLettreTexte || !btnLettreLue) return;
+    btnLettreLue.disabled = true;
+    try {
+      const rep = await appelerServeur({ action: "lire_lettre" });
+      if (!rep.texte) throw new Error("vide");
+      versionLettre = rep.version;
+      elLettreTexte.textContent = rep.texte;
+      btnLettreLue.disabled = false;
+    } catch (_) {
+      elLettreTexte.textContent = "La lettre n'a pas pu être chargée. Rechargez la page. / The letter could not be loaded. Please reload the page.";
+    }
+  }
+
+  btnLettreLue?.addEventListener("click", async () => {
+    btnLettreLue.disabled = true;
+    try {
+      await appelerServeur({ action: "lettre_lue", version: versionLettre });
+      await chargerEspace();
+    } catch (err) {
+      afficherMsg(parMsg, err.message, true);
+      btnLettreLue.disabled = false;
+    }
+  });
 
   async function chargerAccord() {
     if (accordCharge) return;
@@ -450,6 +498,50 @@
     try { return localStorage.getItem(CLE_INTRO) === "1"; } catch (_) { return false; }
   }
 
+  // Travail approuvé de toute l'équipe : nom, titre, type et date. Aucun point (les points sont privés).
+  async function chargerTravailEquipe() {
+    const bloc = document.getElementById("eq-travail");
+    const liste = document.getElementById("eq-travail-liste");
+    if (!bloc || !liste) return;
+    try {
+      const r = await appelerServeur({ action: "travail_equipe" });
+      liste.textContent = "";
+      const lib = { tache: "tâche", pull_request: "pull request", journal: "journal" };
+      for (const t of r.travail || []) {
+        const li = document.createElement("li");
+        li.textContent = `${String(t.date).slice(0, 10)} · ${t.nom} · ${lib[t.type] || t.type} · ${t.titre}`;
+        liste.appendChild(li);
+      }
+      const vide = document.getElementById("eq-travail-vide");
+      if (vide) vide.hidden = (r.travail || []).length > 0;
+      bloc.hidden = false;
+    } catch (_) {
+      bloc.hidden = true;
+    }
+  }
+
+  // « Ma progression » : des nombres seulement (aucune donnée de client). Une erreur ici ne bloque jamais le tableau de bord.
+  async function chargerProgression() {
+    const bloc = document.getElementById("eq-progression");
+    if (!bloc) return;
+    try {
+      const p = await appelerServeur({ action: "ma_progression" });
+      setText("prog-taches", p.taches_approuvees);
+      setText("prog-pct", String(p.pourcentage).replace(".", ",") + " %");
+      let detail = p.mes_points + " point(s)";
+      if (p.contributions_approuvees) detail += " (dont " + p.contributions_approuvees + " contribution(s) hors tâche)";
+      if (p.contributions_en_attente) detail += " · " + p.contributions_en_attente + " contribution(s) en attente d'approbation";
+      setText("prog-detail", detail);
+      setText("prog-clients", p.clients_payants);
+      setText("prog-objectif", p.prochain_objectif ? "Prochain objectif : " + p.prochain_objectif : "Objectif de 200 atteint");
+      setText("ev-taches", p.taches_approuvees);
+      setText("ev-points", `${p.mes_points} pt (${String(p.pourcentage).replace(".", ",")} %)`);
+      bloc.hidden = false;
+    } catch (_) {
+      bloc.hidden = true;
+    }
+  }
+
   async function chargerEspace() {
     const { data: sess } = await sb.auth.getSession();
     const user = sess?.session?.user;
@@ -468,6 +560,7 @@
       versionAccord = st.version_accord || "";
       if (modeRecuperation || st.etape === "mot_de_passe") { montrerParcours("mot_de_passe"); return; }
       if (st.etape === "accord") { montrerParcours("accord"); return; }
+      if (st.lettre_a_lire) { montrerParcours("lettre"); return; }
 
       const res = await appelerServeur({ action: "mon_espace" });
       toutCacher();
@@ -478,7 +571,15 @@
       const entente = res.profil.entente_signee ? "Accord signé ✅" : "Accord en attente de signature";
       elMeta.textContent = `${res.profil.courriel} · Rôle : ${res.profil.role_libelle} · ${entente}`;
       rendreTaches(res.taches || []);
+      // Une seule tâche est visible à la fois ; les compteurs viennent du serveur (sans titres des tâches suivantes).
+      if (res.suivi) {
+        setText("kpi-taches-total", res.suivi.total);
+        setText("kpi-taches-term", res.suivi.faites);
+      }
       rendreHistorique(res.historique || []);
+      afficherEvolutionPersonnelle(res.historique || []);
+      chargerProgression();
+      chargerTravailEquipe();
 
       const ongletInit = location.hash.replace(/^#/, "");
       ouvrirOnglet(PAGES.includes(ongletInit) ? ongletInit : "mon-espace");

@@ -391,6 +391,8 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
 }
 .apercu-vedette { border-color: rgba(250, 204, 21, 0.55); box-shadow: var(--lueur-jaune); }
 .note { text-align: center; color: var(--texte-doux); margin-top: 2rem; }
+/* Texte du bas de la page Forfaits : plus petit, 3 lignes au plus sur ordinateur */
+.note-forfaits { font-size: 0.8rem; line-height: 1.55; max-width: 1100px; margin-left: auto; margin-right: auto; }
 
 /* ===== Page Forfaits ===== */
 .bascule {
@@ -450,7 +452,7 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
 
 /* Liste à coches */
 .liste-coches { list-style: none; padding: 0; margin: 0; }
-.liste-coches li { position: relative; padding: 7px 0 7px 32px; color: var(--texte); }
+.liste-coches li { position: relative; padding: 7px 0 7px 32px; color: var(--texte); overflow-wrap: break-word; }
 .liste-coches li::before {
   content: "✓";
   position: absolute; left: 0; top: 8px;
@@ -459,6 +461,10 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
   font-weight: 800; text-align: center; line-height: 22px; font-size: 0.8rem;
 }
 .liste-coches.petite { border-top: 1px solid var(--bordure); padding-top: 16px; font-size: 0.95rem; }
+/* 5 forfaits côte à côte sur un écran étroit : prix un peu plus petits pour rester dans la carte */
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .grille-forfaits.grille-forfaits-5 .prix .montant, .grille-forfaits.grille-forfaits-5 .prix .montant-fixe { font-size: clamp(1.9rem, 3.25vw - 0.15rem, 2.25rem); }
+}
 
 /* Tableau comparatif */
 .tableau-conteneur { overflow-x: auto; border: 1px solid var(--bordure); border-radius: var(--rayon); background: var(--carte); }
@@ -2636,6 +2642,33 @@ summary {
   .grille-forfaits-5 .forfait { padding: 28px 18px; }
   .grille-forfaits-5 .prix { white-space: nowrap; }
   .grille-forfaits-5 .prix .montant, .grille-forfaits-5 .prix .montant-fixe { font-size: 2.25rem; }
+  /* Les rangées des 5 cartes s'alignent entre elles : les boutons tombent au même niveau */
+  .grille-forfaits-5 .forfait {
+    display: grid;
+    grid-row: span 9;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    padding-inline: 14px;
+  }
+  /* 5 cartes côte à côte : texte un peu plus petit pour que « Commencer gratuitement » tienne */
+  .grille-forfaits.grille-forfaits-5 .forfait > .bouton {
+    padding-inline: 8px;
+    font-size: clamp(0.72rem, 0.3rem + 0.7vw, 0.88rem);
+  }
+}
+/* Boutons des forfaits : même largeur, même hauteur, texte sur une seule ligne */
+.grille-forfaits .forfait > .bouton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-sizing: border-box;
 }
 .prix .montant-fixe { font-family: var(--police-titre); font-size: 3.2rem; font-weight: 800; color: var(--titre); letter-spacing: -0.03em; }
 dialog.inscription-gratuite { max-width: 520px; }
@@ -3111,6 +3144,13 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 .carte:hover::before, .forfait:hover::before, .bento-carte:hover::before {
   opacity: 1;
 }
+/* Badge « Recommandé » : il dépasse au-dessus de la carte, il ne doit pas être coupé */
+.forfait {
+  overflow: visible;
+}
+.forfait::before {
+  border-radius: inherit;
+}
 .carte:hover, .forfait:hover, .option-carte:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 30px rgba(7, 11, 26, .24);
@@ -3458,4 +3498,78 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 @media (prefers-reduced-motion: reduce) {
   .bureau-slide { animation: none; opacity: 0; }
   .bureau-slide:nth-child(1) { opacity: 1; }
+}
+
+/* ===== Uniformisation globale des cartes, carrés et boutons (inspirée des PR #4-#6 de Dabady) ===== */
+.cartes,
+.fonctions,
+.etapes,
+.apercu-forfaits,
+.etat-liste {
+  align-items: stretch;
+}
+.carte,
+.fonctions li,
+.etapes li,
+.apercu,
+.option-carte {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+.apercu {
+  overflow: visible;
+}
+.carte > .bouton,
+.contact-carte > .bouton,
+.option-carte > .bouton,
+.apercu > .bouton {
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 11px 16px;
+  line-height: 1.2;
+  box-sizing: border-box;
+  text-align: center;
+}
+.boutons,
+.boutons-centre,
+.actions-espace {
+  align-items: center;
+}
+.boutons .bouton,
+.boutons-centre .bouton,
+.actions-espace .bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+}
+.admin-nav a,
+.admin-nav > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+  text-align: center;
+  box-sizing: border-box;
+}
+.admin-carte {
+  min-width: 0;
+  overflow-wrap: break-word;
 }

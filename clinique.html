@@ -20,6 +20,95 @@
   <link rel="stylesheet" href="style.css?v=64">
   <link rel="stylesheet" href="assistant.css?v=18">
   <link rel="stylesheet" href="anim.css?v=18">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "Réceptionniste virtuelle pour cliniques",
+  "serviceType": "Réceptionniste virtuelle bilingue (français et anglais)",
+  "description": "Accueil téléphonique bilingue 24/7 pour cliniques dentaires, médico-esthétiques et de santé d'Ottawa et de Gatineau : rendez-vous, rappels par SMS et orientation des urgences vers le 9-1-1.",
+  "url": "https://alloreception.ca/clinique.html",
+  "provider": {
+    "@type": [
+      "LocalBusiness",
+      "ProfessionalService"
+    ],
+    "name": "Allo Réception",
+    "legalName": "ALLO RÉCEPTION",
+    "url": "https://alloreception.ca/",
+    "telephone": "+1-782-223-3839",
+    "email": "contact@alloreception.ca",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Ottawa",
+      "addressRegion": "ON",
+      "addressCountry": "CA"
+    }
+  },
+  "areaServed": [
+    {
+      "@type": "City",
+      "name": "Ottawa"
+    },
+    {
+      "@type": "City",
+      "name": "Gatineau"
+    }
+  ],
+  "availableLanguage": [
+    "fr",
+    "en"
+  ]
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Donne-t-elle des conseils médicaux ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Non. Elle ne donne jamais de diagnostic. En cas d'urgence vitale, elle oriente immédiatement la personne vers le 9-1-1."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Répond-elle en français et en anglais ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Elle s'adapte à la langue du patient dès les premiers mots. Le service bilingue est inclus dans tous les forfaits payants."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Peut-elle prendre les rendez-vous et envoyer des rappels ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui, avec les forfaits Pro et Premium : elle planifie les rendez-vous dans Google Agenda, confirme par SMS et envoie des rappels automatiques par SMS (24 h et 2 h avant)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Où sont hébergées les données des patients ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Dans une base de données à Montréal, au Canada. Aucun enregistrement audio n'est fait par défaut."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Puis-je garder le numéro de téléphone de ma clinique ?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Oui. Un simple renvoi d'appel suffit, sans changer de fournisseur ni installer d'application."
+      }
+    }
+  ]
+}
+  </script>
 </head>
 <body>
   <header class="entete">
@@ -62,12 +151,23 @@
         </ul>
       </div>
     </section>
+    <section class="section" id="questions">
+      <div class="conteneur faq-liste">
+        <h2>Questions fréquentes</h2>
+        <details><summary>Donne-t-elle des conseils médicaux ?</summary><p>Non. Elle ne donne jamais de diagnostic. En cas d'urgence vitale, elle oriente immédiatement la personne vers le 9-1-1.</p></details>
+        <details><summary>Répond-elle en français et en anglais ?</summary><p>Oui. Elle s'adapte à la langue du patient dès les premiers mots. Le service bilingue est inclus dans tous les forfaits payants.</p></details>
+        <details><summary>Peut-elle prendre les rendez-vous et envoyer des rappels ?</summary><p>Oui, avec les forfaits Pro et Premium : elle planifie les rendez-vous dans Google Agenda, confirme par SMS et envoie des rappels automatiques par SMS (24 h et 2 h avant).</p></details>
+        <details><summary>Où sont hébergées les données des patients ?</summary><p>Dans une base de données à Montréal, au Canada. Aucun enregistrement audio n'est fait par défaut. <a href="confidentialite.html">Notre politique de confidentialité</a>.</p></details>
+        <details><summary>Puis-je garder le numéro de téléphone de ma clinique ?</summary><p>Oui. Un simple renvoi d'appel suffit, sans changer de fournisseur ni installer d'application.</p></details>
+        <p class="sous-titre">Une autre question ? <a href="faq.html">Voir toute la FAQ</a> ou <a href="contact.html">écrivez-nous</a>.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="pied">
     <div class="conteneur pied-grille">
       <div><p class="logo">Allo<span>reception.ca</span></p><p>La réceptionniste virtuelle des cliniques et PME de partout au Canada.</p></div>
-      <div><p class="pied-titre">Produit</p><a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a></div>
+      <div><p class="pied-titre">Produit</p><a href="solution.html">Solution</a><a href="forfaits.html">Forfaits</a><a href="garage.html">Garages</a><a href="clinique.html">Cliniques</a><a href="plombier.html">Plombiers</a><a href="agence.html">Agences</a><a href="videos.html">Vidéos</a></div>
       <div><p class="pied-titre">Aide</p><a href="faq.html">FAQ</a><a href="contact.html">Contact</a><a href="conditions.html">Conditions d'utilisation</a><a href="confidentialite.html">Confidentialité</a><a href="#" class="gerer-temoins">Gérer les témoins</a></div>
       <div>
         <p class="pied-titre">Réseaux</p>

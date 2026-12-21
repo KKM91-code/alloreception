@@ -91,6 +91,13 @@
             </form>
           </div>
 
+          <div id="par-panneau-lettre" hidden>
+            <p lang="fr">Voici une lettre qui explique où nous voulons aller ensemble. <strong>Elle ne se signe pas</strong> : lisez-la, puis cliquez sur « J'ai lu ». Votre tableau de bord s'ouvre ensuite.</p>
+            <p lang="en" style="opacity:.85">Here is a letter explaining where we want to go together. <strong>It is not signed</strong>: read it, then click "I have read it". Your dashboard opens next.</p>
+            <pre id="par-lettre-texte" tabindex="0" aria-label="Texte de la lettre d'intention" style="white-space:pre-wrap;max-height:380px;overflow:auto;padding:14px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);font:inherit;line-height:1.5">Chargement… / Loading…</pre>
+            <button type="button" id="btn-lettre-lue" class="bouton bouton-jaune" style="margin-top:14px" disabled>J'ai lu / I have read it</button>
+          </div>
+
           <div id="par-panneau-accord" hidden>
             <p lang="fr">Lisez l'accord ci-dessous en entier, inscrivez votre nom complet et votre adresse postale, cochez la case, puis cliquez sur « Signer ». <strong>Étape suivante :</strong> votre tableau de bord s'ouvre.</p>
             <p lang="en" style="opacity:.85">Read the agreement below in full, enter your full name and mailing address, tick the box, then click "Sign". <strong>Next step:</strong> your dashboard opens. (The agreement is written in French; ask us if you need help understanding it.)</p>
@@ -155,6 +162,36 @@
               <div class="stat"><p class="mono">Terminées</p><p class="stat-val" id="kpi-taches-term" style="color:var(--vert)">0</p></div>
               <div class="stat"><p class="mono">En cours</p><p class="stat-val" id="kpi-taches-cours" style="color:var(--jaune)">0</p></div>
               <div class="stat"><p class="mono">Journal / Validées</p><p class="stat-val" id="kpi-journal">0</p></div>
+            </div>
+
+            <div id="eq-progression" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(74,222,128,.35);background:rgba(34,197,94,.07);margin-bottom:20px" hidden>
+              <p style="margin:0 0 8px;font-weight:700">Ma progression</p>
+              <div class="grille-stats grille-admin" style="margin-bottom:10px">
+                <div class="stat"><p class="mono">Tâches approuvées</p><p class="stat-val" id="prog-taches">0</p></div>
+                <div class="stat"><p class="mono">Mon apport</p><p class="stat-val" id="prog-pct" style="color:var(--vert)">0 %</p><p class="stat-detail" id="prog-detail"></p></div>
+                <div class="stat"><p class="mono">Clients payants</p><p class="stat-val" id="prog-clients">0</p><p class="stat-detail" id="prog-objectif"></p></div>
+              </div>
+              <p style="margin:0 0 6px;font-size:.9rem;line-height:1.5">Mon apport = mes points (tâches et contributions approuvées par le fondateur) divisés par le total des points des collaborateurs actifs. Mes points et mon pourcentage sont privés : personne d'autre ne les voit, et je ne vois pas ceux des autres.</p>
+              <p style="margin:0 0 6px;font-size:.78rem;opacity:.7">Incorporation prévue au plus tard à 200 clients payants.</p>
+              <p style="margin:0;font-size:.85rem;opacity:.85"><strong>Indication seulement, pas un engagement.</strong> La formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment. The final formula will be set in the agreement, after legal review.</em></p>
+            </div>
+
+            <div id="eq-travail" style="padding:14px 16px;border-radius:10px;border:1px solid rgba(148,163,184,.35);background:rgba(148,163,184,.07);margin-bottom:20px" hidden>
+              <p style="margin:0 0 8px;font-weight:700">Travail approuvé de l'équipe <span style="font-weight:400;opacity:.7">/ <em>Approved team work</em></span></p>
+              <ul id="eq-travail-liste" style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.6"></ul>
+              <p id="eq-travail-vide" style="margin:0;font-size:.9rem;opacity:.75" hidden>Rien d'approuvé pour le moment. / <em>Nothing approved yet.</em></p>
+              <p style="margin:8px 0 0;font-size:.8rem;opacity:.7">Les points ne sont pas affichés dans cette liste. / <em>Points are not shown in this list.</em></p>
+            </div>
+
+            <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(250,204,21,.35);background:rgba(250,204,21,.07);margin-bottom:20px">
+              <p style="margin:0 0 6px;font-weight:700">Comment les points sont calculés <span style="font-weight:400;opacity:.7">/ <em>How points are calculated</em></span></p>
+              <ul style="margin:0;padding-left:18px;font-size:.9rem;line-height:1.6">
+                <li>Chaque tâche ou contribution approuvée par le fondateur vaut 1, 2 ou 3 points (petite, moyenne, grosse). Une pull request ou une entrée de journal faite de votre propre initiative compte aussi. / <em>Each task or contribution approved by the founder is worth 1, 2 or 3 points. Work you do on your own initiative counts too.</em></li>
+                <li>Mon pourcentage = mes points divisés par le total des points des collaborateurs actifs. / <em>My percentage = my points divided by the total points of active collaborators.</em></li>
+                <li>Le pot commun est de 30 % au maximum : le fondateur garde au moins 70 %. / <em>The shared pool is 30 % at most: the founder keeps at least 70 %.</em></li>
+                <li>Les points et le pourcentage sont privés : chacun ne voit que les siens. / <em>Points and percentage are private: everyone sees only their own.</em></li>
+              </ul>
+              <p style="margin:6px 0 0;font-size:.8rem;opacity:.7">Indication seulement, pas un engagement : la formule finale sera fixée dans l'entente, après relecture juridique. / <em>Indication only, not a commitment.</em></p>
             </div>
 
             <div style="padding:14px 16px;border-radius:10px;border:1px solid rgba(96,165,250,.3);background:rgba(59,130,246,.08);margin-bottom:20px">
@@ -359,16 +396,23 @@
             </div>
           </section>
 
-          <!-- 11. ÉVOLUTION -->
+          <!-- 11. ÉVOLUTION (SPÉCIFIQUE AU COLLABORATEUR CONNECTÉ) -->
           <section class="admin-bloc admin-page" data-page="evolution" aria-labelledby="titre-evolution" hidden>
-            <h2 class="admin-titre" id="titre-evolution">Évolution : changements publiés par jour</h2>
-            <div class="admin-legende"><span><i class="leg-site"></i>Site</span><span><i class="leg-serveur"></i>Serveur</span></div>
+            <h2 class="admin-titre" id="titre-evolution">Mon évolution : mon activité par jour</h2>
+            <p class="admin-intro">Suivi personnel de vos tâches approuvées, points et entrées de journal (visible uniquement pour votre compte).</p>
+            <div class="grille-stats grille-admin" style="margin-bottom:16px">
+              <div class="stat"><p class="mono">Tâches approuvées</p><p class="stat-val" id="ev-taches">—</p></div>
+              <div class="stat"><p class="mono">Mes points</p><p class="stat-val" id="ev-points" style="color:var(--vert)">—</p></div>
+              <div class="stat"><p class="mono">Entrées de journal</p><p class="stat-val" id="ev-entrees">0</p></div>
+              <div class="stat"><p class="mono">Entrées validées</p><p class="stat-val" id="ev-valides" style="color:var(--jaune)">0</p></div>
+            </div>
+            <div class="admin-legende"><span><i class="leg-site"></i>Validées</span><span><i class="leg-serveur"></i>En attente de revue</span></div>
             <div class="admin-graphe" id="tb-graphe"></div>
             <details class="admin-details" open>
-              <summary>Voir chaque changement publié</summary>
+              <summary>Voir mon historique détaillé</summary>
               <div class="tableau-conteneur tableau-admin">
                 <table class="comparatif tableau-texte">
-                  <thead><tr><th scope="col">Date</th><th scope="col">Heure</th><th scope="col">Partie</th><th scope="col">Changement</th></tr></thead>
+                  <thead><tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Statut</th><th scope="col">Avancée / Vision</th></tr></thead>
                   <tbody id="tb-historique"></tbody>
                 </table>
               </div>
@@ -383,6 +427,6 @@
 
   <script src="config.js?v=18"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
-  <script src="equipe.js?v=7"></script>
+  <script src="equipe.js?v=12"></script>
 </body>
 </html>
