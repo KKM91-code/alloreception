@@ -1,10 +1,11 @@
 name: Signataire
 
-# pull_request_target : le workflow et signataires.txt sont lus sur main (la base),
-# jamais sur la branche de l'auteur. Une pull request ne peut donc pas les modifier
-# pour se laisser passer. Aucun code de la pull request n'est exécuté ici.
+# pull_request (et non pull_request_target, que GitHub bloque par défaut sur les
+# dépôts publics). La liste signataires.txt est toujours lue sur main (la base).
+# Une pull request qui modifierait ce fichier ou la liste est bloquée par
+# CODEOWNERS (/.github/ exige l'approbation du propriétaire).
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     types: [opened, reopened, synchronize]
 
