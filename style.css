@@ -450,7 +450,7 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
 
 /* Liste à coches */
 .liste-coches { list-style: none; padding: 0; margin: 0; }
-.liste-coches li { position: relative; padding: 7px 0 7px 32px; color: var(--texte); }
+.liste-coches li { position: relative; padding: 7px 0 7px 32px; color: var(--texte); overflow-wrap: break-word; }
 .liste-coches li::before {
   content: "✓";
   position: absolute; left: 0; top: 8px;
@@ -459,6 +459,10 @@ h2 { font-size: 2.5rem; margin-bottom: 2rem; font-weight: 800; }
   font-weight: 800; text-align: center; line-height: 22px; font-size: 0.8rem;
 }
 .liste-coches.petite { border-top: 1px solid var(--bordure); padding-top: 16px; font-size: 0.95rem; }
+/* 5 forfaits côte à côte sur un écran étroit : prix un peu plus petits pour rester dans la carte */
+@media (min-width: 1025px) and (max-width: 1180px) {
+  .grille-forfaits.grille-forfaits-5 .prix .montant, .grille-forfaits.grille-forfaits-5 .prix .montant-fixe { font-size: clamp(1.9rem, 3.25vw - 0.15rem, 2.25rem); }
+}
 
 /* Tableau comparatif */
 .tableau-conteneur { overflow-x: auto; border: 1px solid var(--bordure); border-radius: var(--rayon); background: var(--carte); }
