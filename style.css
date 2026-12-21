@@ -3111,6 +3111,13 @@ html.saison-halloween .saison-ruban-halloween { background: #c2410c; border-colo
 .carte:hover::before, .forfait:hover::before, .bento-carte:hover::before {
   opacity: 1;
 }
+/* Badge « Recommandé » : il dépasse au-dessus de la carte, il ne doit pas être coupé */
+.forfait {
+  overflow: visible;
+}
+.forfait::before {
+  border-radius: inherit;
+}
 .carte:hover, .forfait:hover, .option-carte:hover {
   transform: translateY(-3px);
   box-shadow: 0 14px 30px rgba(7, 11, 26, .24);
