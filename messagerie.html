@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://gippffybbnhbnrxqwlla.supabase.co wss://gippffybbnhbnrxqwlla.supabase.co; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <title>Messagerie interne — Alloreception.ca</title>
+  <meta name="description" content="Messagerie interne réservée aux dirigeants d'Allo Réception.">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <meta name="theme-color" content="#070B1A">
+  <link rel="stylesheet" href="style.css?v=64">
+  <link rel="stylesheet" href="messagerie.css?v=1">
+</head>
+<body data-page="messagerie" class="messagerie-page">
+
+  <header class="entete">
+    <div class="conteneur entete-contenu">
+      <a href="/" class="logo"><span class="logo-icone" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg></span>Allo<span>reception.ca</span></a>
+      <nav class="menu" id="menu">
+        <a href="equipe.html">Espace équipe</a>
+        <button type="button" id="btn-deconnexion" class="bouton bouton-contour-clair bouton-petit" hidden>Déconnexion</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="section section-compte">
+      <div class="conteneur conteneur-compte" id="zone-compte">
+
+        <div id="bloc-connexion" class="carte-compte">
+          <p class="surtitre">Dirigeants seulement</p>
+          <h1>Messagerie interne</h1>
+          <p class="intro-compte">
+            Connexion avec votre identifiant professionnel <strong>@alloreception.ca</strong>.
+            Les messages restent entre les dirigeants, dans la base au Canada.
+          </p>
+          <p id="message" class="message" hidden></p>
+          <form id="form-connexion" class="formulaire">
+            <label>Identifiant professionnel (@alloreception.ca)
+              <input type="email" name="courriel" placeholder="prenom@alloreception.ca" autocomplete="username" required>
+            </label>
+            <label>Mot de passe
+              <input type="password" name="motdepasse" autocomplete="current-password" required>
+            </label>
+            <button type="submit" class="bouton bouton-jaune">Se connecter</button>
+          </form>
+        </div>
+
+        <div id="bloc-messagerie" class="carte-compte" hidden>
+          <p class="surtitre">Messagerie interne</p>
+          <h1 id="msg-nom">Conversations</h1>
+          <p id="msg-meta" class="intro-compte"></p>
+          <p id="msg-etat" class="message" hidden></p>
+
+          <div class="messagerie-cadre">
+            <aside class="messagerie-colonne" aria-label="Liste des conversations">
+              <div class="messagerie-tete">
+                <h2>Conversations</h2>
+              </div>
+              <div id="liste-conversations" class="messagerie-liste"></div>
+              <div class="messagerie-nouveau">
+                <form id="form-nouvelle" class="formulaire" style="margin-top:0">
+                  <label>Nouvelle conversation
+                    <select id="choix-membre" required>
+                      <option value="">Choisir un dirigeant</option>
+                    </select>
+                  </label>
+                  <button type="submit" class="bouton bouton-bleu bouton-petit">Ouvrir</button>
+                </form>
+              </div>
+            </aside>
+
+            <section class="messagerie-fil" aria-label="Messages">
+              <div class="messagerie-tete">
+                <h2 id="titre-fil">Choisissez une conversation</h2>
+              </div>
+              <div id="liste-messages" class="messagerie-messages">
+                <p class="messagerie-vide">Les messages de la conversation s'affichent ici.</p>
+              </div>
+              <form id="form-envoi" class="messagerie-envoi" hidden>
+                <label class="sans-coupure" for="champ-message" style="position:absolute;left:-9999px">Message</label>
+                <textarea id="champ-message" maxlength="4000" rows="2" placeholder="Écrire un message…" required></textarea>
+                <button type="submit" class="bouton bouton-jaune">Envoyer</button>
+              </form>
+            </section>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <script src="config.js?v=18"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/dist/umd/supabase.min.js" integrity="sha384-UagCvVPT5XXA0Hx+nJYUAGBFseHT9zBgpJMSebsAxl9lciTwbT+39j5VfRjdP5Tp" crossorigin="anonymous"></script>
+  <script src="messagerie.js?v=1"></script>
+</body>
+</html>

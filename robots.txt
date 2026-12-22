@@ -8,5 +8,6 @@ Disallow: /espace-client.html
 Disallow: /etudiants.html
 Disallow: /installation.html
 Disallow: /merci.html
+Disallow: /messagerie.html
 
 Sitemap: https://alloreception.ca/sitemap.xml

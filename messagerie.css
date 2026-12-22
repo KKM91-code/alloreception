@@ -1,0 +1,125 @@
+/* Messagerie interne des dirigeants — écran de base */
+.messagerie-page .conteneur-compte {
+  max-width: 480px;
+}
+.messagerie-page .conteneur-compte.ouverte {
+  max-width: 1080px;
+}
+.messagerie-cadre {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) 1fr;
+  gap: 16px;
+  min-height: 62vh;
+}
+.messagerie-colonne,
+.messagerie-fil {
+  background: var(--fond-2);
+  border: 1px solid var(--bordure);
+  border-radius: 16px;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+}
+.messagerie-colonne h2,
+.messagerie-fil h2 {
+  font-size: 1.05rem;
+  margin: 0;
+}
+.messagerie-tete {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--bordure);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.messagerie-liste,
+.messagerie-messages {
+  padding: 10px;
+  overflow: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.messagerie-item {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--texte);
+  border: 1px solid transparent;
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  font: inherit;
+}
+.messagerie-item:hover,
+.messagerie-item.actif {
+  background: rgba(250, 204, 21, 0.08);
+  border-color: rgba(250, 204, 21, 0.35);
+}
+.messagerie-item strong {
+  display: block;
+  color: var(--titre);
+}
+.messagerie-item span {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--texte-doux);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.messagerie-bulle {
+  max-width: 80%;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--carte-2);
+  border: 1px solid var(--bordure);
+}
+.messagerie-bulle.moi {
+  margin-left: auto;
+  background: rgba(250, 204, 21, 0.12);
+  border-color: rgba(250, 204, 21, 0.28);
+}
+.messagerie-bulle p {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.messagerie-bulle small {
+  display: block;
+  margin-top: 4px;
+  color: var(--texte-doux);
+  font-size: 0.75rem;
+}
+.messagerie-vide {
+  margin: auto;
+  padding: 24px;
+  text-align: center;
+  color: var(--texte-doux);
+}
+.messagerie-envoi {
+  padding: 12px;
+  border-top: 1px solid var(--bordure);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+}
+.messagerie-envoi textarea {
+  min-height: 52px;
+  resize: vertical;
+}
+.messagerie-nouveau {
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--bordure);
+}
+@media (max-width: 800px) {
+  .messagerie-cadre {
+    grid-template-columns: 1fr;
+  }
+  .messagerie-colonne,
+  .messagerie-fil {
+    min-height: 280px;
+  }
+}
